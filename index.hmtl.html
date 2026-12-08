@@ -1,0 +1,4136 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MakBURGUER | Hamburguesas Artesanales &amp; Brasa en Huacho</title>
+  <meta name="description" content="MakBURGUER en C. Las Flores 145, Huacho. Hamburguesas artesanales a la brasa, pan brioche horneado del día y ambiente acogedor desde las 7:00 PM. Reserva tu mesa." />
+
+  <!-- Max 2 Typefaces: Cormorant Garamond (Serif) & Plus Jakarta Sans (Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Three.js (r128) for Hyper-Realistic 3D PBR Burger Rendering -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#120F0D',
+            mahogany: '#1C1714',
+            umber: '#251E1A',
+            hairline: '#2E2621',
+            alabaster: '#F6F1EA',
+            linen: '#C4B8AB',
+            ember: '#E08A3C',
+            emberHover: '#EC9A4E',
+            emberPressed: '#C77328',
+          },
+          spacing: {
+            '1': '8px',
+            '2': '16px',
+            '3': '24px',
+            '4': '32px',
+            '5': '40px',
+            '6': '48px',
+            '7': '56px',
+            '8': '64px',
+            '9': '72px',
+            '10': '80px',
+            '11': '88px',
+            '12': '96px',
+            '14': '112px',
+            '15': '120px',
+            '16': '128px',
+          },
+          maxWidth: {
+            'canvas': '1920px',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg-primary: #120F0D;
+      --bg-surface: #1C1714;
+      --border-subtle: #2E2621;
+      --text-primary: #F6F1EA;
+      --text-secondary: #C4B8AB;
+      --accent: #E08A3C;
+      --mouse-x: 50vw;
+      --mouse-y: 50vh;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      overflow-x: clip;
+    }
+
+    /* Strict 1920px Desktop Canvas + 12-Column CSS Grid + 80px Side Margins */
+    .canvas-container {
+      width: 100%;
+      max-width: 1920px;
+      margin-left: auto;
+      margin-right: auto;
+      padding-left: 24px;
+      padding-right: 24px;
+    }
+
+    @media (min-width: 768px) {
+      .canvas-container {
+        padding-left: 48px;
+        padding-right: 48px;
+      }
+    }
+
+    @media (min-width: 1280px) {
+      .canvas-container {
+        padding-left: 80px;
+        padding-right: 80px;
+      }
+    }
+
+    .grid-12 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    @media (min-width: 768px) {
+      .grid-12 {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        gap: 24px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .grid-12 {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 32px;
+      }
+    }
+
+    /* Ambient Warm Cursor Spotlight */
+    .ambient-glow {
+      background: radial-gradient(
+        640px circle at var(--mouse-x) var(--mouse-y),
+        rgba(224, 138, 60, 0.08),
+        transparent 65%
+      );
+    }
+
+    /* Interactive States: Hover, Focus-Visible, and Tactile Pressed (:active) */
+    .btn-primary {
+      background-color: #E08A3C;
+      color: #120F0D;
+      font-weight: 700;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 0.2s ease,
+                  box-shadow 0.2s ease;
+    }
+    .btn-primary:hover {
+      background-color: #EC9A4E;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px -8px rgba(224, 138, 60, 0.55);
+    }
+    .btn-primary:active {
+      background-color: #C77328;
+      transform: translateY(1px) scale(0.98);
+      box-shadow: 0 4px 12px -4px rgba(224, 138, 60, 0.4);
+    }
+    .btn-primary:focus-visible {
+      outline: 2px solid #F6F1EA;
+      outline-offset: 3px;
+    }
+
+    .btn-secondary {
+      background-color: rgba(28, 23, 20, 0.85);
+      color: #F6F1EA;
+      border: 1px solid #2E2621;
+      font-weight: 600;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.2s ease,
+                  background-color 0.2s ease;
+    }
+    .btn-secondary:hover {
+      border-color: #E08A3C;
+      background-color: #251E1A;
+      transform: translateY(-2px);
+    }
+    .btn-secondary:active {
+      transform: translateY(1px) scale(0.98);
+      background-color: #120F0D;
+    }
+    .btn-secondary:focus-visible {
+      outline: 2px solid #E08A3C;
+      outline-offset: 3px;
+    }
+
+    .interactive-pill {
+      transition: transform 0.14s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+    .interactive-pill:hover {
+      border-color: #E08A3C;
+      transform: translateY(-1px);
+    }
+    .interactive-pill:active {
+      transform: translateY(1px) scale(0.97);
+    }
+    .interactive-pill:focus-visible {
+      outline: 2px solid #E08A3C;
+      outline-offset: 2px;
+    }
+
+    .dish-card {
+      background-color: #1C1714;
+      border: 1px solid #2E2621;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.28s ease,
+                  box-shadow 0.28s ease;
+    }
+    .dish-card:hover {
+      border-color: rgba(224, 138, 60, 0.65);
+      transform: translateY(-4px);
+      box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.75);
+    }
+    .dish-card:active {
+      transform: translateY(0px) scale(0.99);
+    }
+
+    /* Scroll Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Editorial Text Reveal Box (Mask Clip + Warm Ember Curtain Wipe) */
+    .text-reveal-box {
+      position: relative;
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: bottom;
+      padding-bottom: 0.08em;
+      margin-bottom: -0.08em;
+    }
+
+    .text-reveal-box > .trb-inner {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(108%);
+      transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1) var(--trb-delay, 0ms),
+                  opacity 0.25s ease var(--trb-delay, 0ms);
+    }
+
+    .text-reveal-box::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, #E08A3C 0%, #F7A41D 100%);
+      transform: translateX(-102%);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .text-reveal-box.is-revealed > .trb-inner {
+      opacity: 1;
+      transform: translateY(0%);
+    }
+
+    .text-reveal-box.is-revealed::after {
+      animation: textRevealBoxWipe 0.88s cubic-bezier(0.77, 0, 0.175, 1) var(--trb-delay, 0ms) forwards;
+    }
+
+    @keyframes textRevealBoxWipe {
+      0% {
+        transform: translateX(-102%);
+      }
+      45% {
+        transform: translateX(0%);
+      }
+      100% {
+        transform: translateX(103%);
+      }
+    }
+
+    /* Cohesive Dark-Warm Studio Lighting Grade for All Product & BTS Photography */
+    .culinary-grade {
+      filter: contrast(1.08) saturate(1.12) brightness(0.93) sepia(0.08);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
+    }
+
+    .group:hover .culinary-grade,
+    .dish-card:hover .culinary-grade,
+    figure:hover .culinary-grade {
+      filter: contrast(1.1) saturate(1.16) brightness(0.98) sepia(0.05);
+    }
+
+    /* Custom Date Input Icon Tint */
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(88%) sepia(24%) saturate(746%) hue-rotate(334deg) brightness(95%) contrast(92%);
+      cursor: pointer;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #120F0D;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2E2621;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #E08A3C;
+    }
+
+    /* Interactive 3D WebGL Canvas Container */
+    #burger-3d-canvas-wrap {
+      touch-action: none;
+      background:
+        radial-gradient(circle at 50% 44%, rgba(224, 138, 60, 0.16) 0%, rgba(28, 23, 20, 0.92) 56%, #120F0D 100%);
+    }
+
+    #burger-3d-canvas-wrap canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      outline: none;
+    }
+
+    /* Editorial Product Showcase (Vitrina de Productos con Hover) */
+    .vitrina-grid:hover .vitrina-card:not(:hover),
+    .vitrina-grid.has-active .vitrina-card:not(.is-active) {
+      opacity: 0.48;
+      transform: scale(0.985);
+    }
+
+    .vitrina-card {
+      position: relative;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.45s ease,
+                  border-color 0.35s ease,
+                  box-shadow 0.45s ease;
+    }
+
+    .vitrina-card:hover,
+    .vitrina-card.is-active {
+      opacity: 1 !important;
+      transform: translateY(-6px) scale(1.01);
+      border-color: #E08A3C;
+      box-shadow: 0 28px 56px -14px rgba(0, 0, 0, 0.85), 0 0 28px -6px rgba(224, 138, 60, 0.32);
+    }
+
+    .vitrina-card .vitrina-img {
+      transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1), filter 0.45s ease;
+    }
+
+    .vitrina-card:hover .vitrina-img,
+    .vitrina-card.is-active .vitrina-img {
+      transform: scale(1.09);
+      filter: contrast(1.12) saturate(1.18) brightness(1.02);
+    }
+
+    .vitrina-card .vitrina-reveal-drawer {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transform: translateY(10px);
+      transition: max-height 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.35s ease,
+                  transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .vitrina-card:hover .vitrina-reveal-drawer,
+    .vitrina-card.is-active .vitrina-reveal-drawer {
+      max-height: 180px;
+      opacity: 1;
+      transform: translateY(0);
+    }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(1.42);
+      }
+    }
+
+    .sizzle-flash-active {
+      animation: sizzleRingPulse 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes steamRise {
+      0% {
+        opacity: 0;
+        transform: translateY(10px) scale(0.85);
+      }
+      45% {
+        opacity: 0.36;
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-56px) scale(1.4);
+      }
+    }
+
+    .steam-wisp {
+      animation: steamRise 4s ease-in-out infinite;
+    }
+
+    /* 3D Projected Floating Ingredient Callout Tags */
+    .callout-badge {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      transition: opacity 0.25s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+      pointer-events: auto;
+      will-change: left, top;
+    }
+
+    .callout-badge.is-highlighted {
+      border-color: #E08A3C;
+      background-color: rgba(28, 23, 20, 0.98);
+      box-shadow: 0 10px 26px -6px rgba(224, 138, 60, 0.45);
+    }
+
+    /* Hero Burger Sculpture Float & Cheese Glow */
+    @keyframes heroBurgerFloat {
+      0%, 100% {
+        transform: translateY(0px) rotate(-1.5deg);
+      }
+      50% {
+        transform: translateY(-10px) rotate(1.2deg);
+      }
+    }
+
+    /* Unified Lucide Icon System: 24px Size & 1.5px Stroke Across Entire Site */
+    svg.lucide,
+    [data-lucide] {
+      width: 24px !important;
+      height: 24px !important;
+      stroke-width: 1.5 !important;
+      flex-shrink: 0;
+    }
+
+    .hero-burger-sculpture {
+      animation: heroBurgerFloat 6.5s ease-in-out infinite;
+      filter: drop-shadow(0 36px 56px rgba(0, 0, 0, 0.85))
+              drop-shadow(0 0 42px rgba(224, 138, 60, 0.24));
+    }
+
+    #hero-cheese-cascade-canvas {
+      pointer-events: none;
+    }
+
+    /* Full-Screen 600ms Page Transition Curtain */
+    #page-transition-curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      pointer-events: none;
+      transform: translateY(100%);
+      will-change: transform;
+      background: linear-gradient(180deg, #1C1714 0%, #120F0D 100%);
+      border-top: 2px solid #E08A3C;
+      box-shadow: 0 -24px 64px rgba(0, 0, 0, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #page-transition-curtain::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 45%, rgba(224, 138, 60, 0.14), transparent 65%);
+      pointer-events: none;
+    }
+
+    #page-transition-curtain.is-covering {
+      transition: transform 600ms cubic-bezier(0.77, 0, 0.175, 1);
+      transform: translateY(0%);
+    }
+
+    #page-transition-curtain.is-revealing {
+      transition: transform 600ms cubic-bezier(0.77, 0, 0.175, 1);
+      transform: translateY(-100%);
+    }
+  </style>
+</head>
+
+<body class="bg-obsidian text-alabaster antialiased selection:bg-ember selection:text-obsidian relative">
+
+  <!-- Full-Screen 600ms Page Transition Wipe Curtain -->
+  <div id="page-transition-curtain" aria-hidden="true" class="is-covering">
+    <div class="relative z-10 flex flex-col items-center gap-2 text-center px-4">
+      <span class="w-6 h-6 rounded-xl bg-ember text-obsidian flex items-center justify-center font-serif font-bold text-3xl shadow-lg">
+        M
+      </span>
+      <span class="font-serif font-bold text-3xl sm:text-4xl tracking-tight text-alabaster">
+        Mak<span class="text-ember">BURGUER</span>
+      </span>
+      <span id="transition-destination-label" class="text-xs font-bold uppercase tracking-[0.26em] text-ember">
+        Brasa Artesanal · Huacho
+      </span>
+    </div>
+  </div>
+
+  <!-- Ambient Warm Cursor Light -->
+  <div aria-hidden="true" class="pointer-events-none fixed inset-0 z-30 ambient-glow"></div>
+
+  <!-- =========================================================================
+       1. STICKY EDITORIAL HEADER (Logo, Max 5 Links & 1 Primary CTA)
+       ========================================================================= -->
+  <header class="sticky top-0 z-40 bg-obsidian/92 backdrop-blur-md border-b border-hairline">
+    <div class="canvas-container py-2 flex items-center justify-between gap-3">
+      
+      <!-- Brand Logo -->
+      <a href="#inicio" class="inline-flex items-center gap-2 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember rounded-lg">
+        <span class="w-5 h-5 rounded-lg bg-ember text-obsidian flex items-center justify-center font-serif font-bold text-2xl transition-transform group-hover:scale-105">
+          M
+        </span>
+        <div class="leading-none">
+          <span class="font-serif font-bold text-2xl sm:text-3xl tracking-tight text-alabaster">
+            Mak<span class="text-ember">BURGUER</span>
+          </span>
+          <span class="block text-[11px] uppercase tracking-[0.22em] text-linen">
+            Huacho · Brasa Artesanal
+          </span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation (5 Links Exact) -->
+      <nav aria-label="Navegación principal" class="hidden lg:flex items-center gap-4 text-sm font-medium text-linen">
+        <a href="#carta" class="hover:text-alabaster active:text-ember transition-colors py-1">Carta</a>
+        <a href="#personalizar-3d" class="hover:text-alabaster active:text-ember transition-colors py-1">Arma 3D</a>
+        <a href="#el-arte" class="hover:text-alabaster active:text-ember transition-colors py-1">El Arte</a>
+        <a href="#resenas" class="hover:text-alabaster active:text-ember transition-colors py-1">Reseñas</a>
+        <a href="#ubicacion" class="hover:text-alabaster active:text-ember transition-colors py-1">Ubicación</a>
+      </nav>
+
+      <!-- Primary CTA + Mobile Menu Toggle -->
+      <div class="flex items-center gap-2">
+        <a href="#reservar" class="btn-primary px-3 py-2 rounded-xl text-sm inline-flex items-center gap-2">
+          <i data-lucide="calendar-check" stroke-width="1.5" class="w-6 h-6"></i>
+          <span>Reservar mesa</span>
+        </a>
+
+        <button
+          id="mobile-nav-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobile-nav-drawer"
+          aria-label="Abrir menú de navegación"
+          class="lg:hidden btn-secondary p-2 rounded-xl inline-flex items-center justify-center"
+        >
+          <i data-lucide="menu" stroke-width="1.5" class="w-6 h-6"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-nav-drawer" class="hidden lg:hidden bg-mahogany border-t border-hairline">
+      <div class="canvas-container py-3 flex flex-col gap-2 text-base font-medium text-alabaster">
+        <a href="#carta" class="mobile-link py-1 hover:text-ember">Carta</a>
+        <a href="#personalizar-3d" class="mobile-link py-1 hover:text-ember">Arma 3D</a>
+        <a href="#el-arte" class="mobile-link py-1 hover:text-ember">El Arte</a>
+        <a href="#resenas" class="mobile-link py-1 hover:text-ember">Reseñas</a>
+        <a href="#ubicacion" class="mobile-link py-1 hover:text-ember">Ubicación</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       2. CINEMATIC VIDEO HERO + MASSIVE FLUID CHEESY BURGER SCULPTURE
+       ========================================================================= -->
+  <section id="inicio" class="relative min-h-[92vh] flex items-center py-[64px] lg:py-[120px] overflow-visible">
+    
+    <!-- Full-Bleed Atmospheric Burger Grilling Video + High-Res Fallback Poster -->
+    <div class="absolute inset-0 z-0 overflow-hidden">
+      <video
+        autoplay
+        muted
+        loop
+        playsinline
+        poster="https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=1920&q=85"
+        class="w-full h-full object-cover object-center scale-105"
+        aria-label="Video cinematográfico de hamburguesa artesanal dorándose a la brasa en MakBURGUER"
+      >
+        <source src="https://assets.mixkit.co/videos/preview/mixkit-chef-preparing-a-burger-in-the-kitchen-43967-large.mp4" type="video/mp4" />
+        <source src="https://assets.mixkit.co/videos/preview/mixkit-grilling-a-burger-patty-on-a-hot-grill-43965-large.mp4" type="video/mp4" />
+      </video>
+
+      <!-- Subtle Rising Ember Particles Canvas -->
+      <canvas id="ember-canvas" aria-hidden="true" class="absolute inset-0 w-full h-full pointer-events-none opacity-75"></canvas>
+
+      <!-- Dark Warm Cinematic Gradient Scrim for WCAG AA/AAA Legibility -->
+      <div class="absolute inset-0 bg-gradient-to-r from-obsidian via-obsidian/88 to-obsidian/55"></div>
+      <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-transparent to-obsidian/65"></div>
+    </div>
+
+    <!-- 12-Column Content Grid -->
+    <div class="canvas-container relative z-20">
+      <div class="grid-12 items-center">
+        
+        <!-- Left 7 Columns: Headline, Subheadline, Primary CTA & Social Proof -->
+        <div class="col-span-4 md:col-span-4 lg:col-span-7 space-y-4">
+          
+          <!-- Eyebrow Location Tag -->
+          <div class="inline-flex items-center gap-2 px-2 py-1 rounded-full bg-mahogany/90 border border-hairline text-xs font-semibold tracking-widest uppercase text-ember">
+            <span class="w-1 h-1 rounded-full bg-ember animate-pulse"></span>
+            <span class="text-reveal-box" data-reveal-delay="40"><span class="trb-inner">C. Las Flores 145 · Huacho · Abre 7:00 PM</span></span>
+          </div>
+
+          <!-- Benefit-Driven Headline (Under 8 words, no welcome or brand name) with Staggered Text Reveal Boxes -->
+          <h1 class="font-serif font-bold text-5xl sm:text-6xl lg:text-7xl xl:text-[82px] leading-[1.05] tracking-tight text-alabaster">
+            <span class="block">
+              <span class="text-reveal-box" data-reveal-delay="120"><span class="trb-inner">Disfruta hamburguesas jugosas</span></span>
+            </span>
+            <span class="block">
+              <span class="text-reveal-box" data-reveal-delay="260"><span class="trb-inner">recién selladas <span class="italic text-ember">a la brasa.</span></span></span>
+            </span>
+          </h1>
+
+          <!-- Concise Subheadline -->
+          <p class="text-base sm:text-lg lg:text-xl text-linen max-w-2xl leading-relaxed">
+            <span class="text-reveal-box" data-reveal-delay="400"><span class="trb-inner">Cortes seleccionados sellados al momento sobre plancha de hierro, cheddar fundido chorreando en caliente y pan horneado cada mañana en Huacho (S/ 8 – S/ 20).</span></span>
+          </p>
+
+          <!-- CTA Row + Immediate Social Proof Near CTA -->
+          <div class="pt-2 flex flex-col sm:flex-row sm:items-center gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <a href="#reservar" class="btn-primary px-4 py-2 rounded-xl text-base inline-flex items-center gap-2">
+                <span>Reservar mesa</span>
+                <i data-lucide="arrow-right" stroke-width="1.5" class="w-6 h-6"></i>
+              </a>
+
+              <a href="#carta" class="btn-secondary px-4 py-2 rounded-xl text-base inline-flex items-center gap-2">
+                <span>Explorar la carta</span>
+              </a>
+            </div>
+
+            <!-- Social Proof Pill Right Next to CTA -->
+            <div class="flex items-center gap-2 pl-0 sm:pl-3 sm:border-l border-hairline">
+              <div class="flex items-center gap-1 text-ember" aria-label="Calificación de 4.0 de 5 estrellas">
+                <i data-lucide="star" stroke-width="1.5" class="w-6 h-6 fill-ember"></i>
+                <i data-lucide="star" stroke-width="1.5" class="w-6 h-6 fill-ember"></i>
+                <i data-lucide="star" stroke-width="1.5" class="w-6 h-6 fill-ember"></i>
+                <i data-lucide="star" stroke-width="1.5" class="w-6 h-6 fill-ember"></i>
+                <i data-lucide="star" stroke-width="1.5" class="w-6 h-6 text-linen/40"></i>
+              </div>
+              <div class="text-xs leading-tight">
+                <p class="font-bold text-alabaster">4.0 ★ en Google (18 reseñas)</p>
+                <p class="text-linen">Salón · Para llevar · Delivery</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right 5 Columns: Massive Gourmet Burger Sculpture Oozing Golden Cheddar -->
+        <div class="col-span-4 md:col-span-4 lg:col-span-5 relative flex items-center justify-center lg:justify-end mt-4 lg:mt-0">
+          <div id="hero-burger-anchor" class="relative w-full max-w-[540px] lg:max-w-none lg:w-[116%] lg:-mr-6 select-none">
+            
+            <!-- Ambient Golden Cheddar Backlight Halo -->
+            <div
+              aria-hidden="true"
+              class="pointer-events-none absolute -inset-6 rounded-full bg-[radial-gradient(circle,rgba(247,164,29,0.28)_0%,rgba(224,138,60,0.10)_52%,transparent_74%)] blur-2xl"
+            ></div>
+
+            <!-- Floating Culinary Badge -->
+            <div class="absolute -top-2 right-2 sm:right-6 z-30 px-3 py-2 rounded-full bg-obsidian/90 backdrop-blur-md border border-ember/60 shadow-2xl flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+              <span class="text-xs font-bold tracking-wide text-alabaster">Cremosidad caliente en cada bocado · 220 °C</span>
+            </div>
+
+            <!-- Photorealistic Giant Double Cheeseburger Composition + High-Gloss SVG Melted Cheese Drip Overlay -->
+            <div class="hero-burger-sculpture relative z-20">
+              <div class="relative aspect-[4/3] sm:aspect-[1/1] rounded-[36px] overflow-visible flex items-center justify-center">
+                <img
+                  src="http://googleusercontent.com/map_content/0"
+                  onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=1200&q=90';"
+                  alt="Hamburguesa artesanal gigante de MakBURGUER con doble carne, tocino crujiente y abundante queso cheddar derretido chorreando sobre piedra"
+                  class="w-full h-full object-cover object-center rounded-[36px] border-2 border-ember/45 shadow-2xl"
+                />
+
+                <!-- Warm Rim Vignette Blending Photo Into Obsidian Stage -->
+                <div
+                  aria-hidden="true"
+                  class="pointer-events-none absolute inset-0 rounded-[36px] bg-[radial-gradient(circle_at_50%_46%,transparent_54%,rgba(18,15,13,0.72)_100%)]"
+                ></div>
+
+                <!-- Sculpted High-Gloss Golden Melted Cheddar Strands Extending Downward Into the Cheese Cascade -->
+                <svg
+                  viewBox="0 0 600 660"
+                  aria-hidden="true"
+                  class="pointer-events-none absolute -inset-x-3 -bottom-8 w-[calc(100%+24px)] h-[48%] z-20 overflow-visible"
+                >
+                  <defs>
+                    <linearGradient id="cheddarOozingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#FFD15C" stop-opacity="0.95" />
+                      <stop offset="42%" stop-color="#F7A41D" />
+                      <stop offset="82%" stop-color="#E08A3C" />
+                      <stop offset="100%" stop-color="#C86D1F" />
+                    </linearGradient>
+                    <linearGradient id="cheddarHighlightGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stop-color="#FFF2B2" stop-opacity="0.85" />
+                      <stop offset="100%" stop-color="#F7A41D" stop-opacity="0" />
+                    </linearGradient>
+                    <filter id="cheddarGlowFilter" x="-15%" y="-15%" width="130%" height="130%">
+                      <feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#120F0D" flood-opacity="0.65" />
+                    </filter>
+                  </defs>
+
+                  <path
+                    filter="url(#cheddarGlowFilter)"
+                    fill="url(#cheddarOozingGrad)"
+                    d="M 110 470
+                       C 165 462, 225 480, 290 472
+                       C 365 464, 445 452, 535 466
+                       C 548 485, 536 565, 520 565
+                       C 504 565, 502 496, 474 494
+                       C 446 492, 442 635, 424 635
+                       C 406 635, 404 504, 372 498
+                       C 340 492, 336 602, 318 602
+                       C 300 602, 296 498, 260 494
+                       C 224 490, 218 556, 202 556
+                       C 186 556, 180 494, 142 488
+                       C 118 484, 106 476, 110 470 Z"
+                  >
+                    <animate
+                      attributeName="d"
+                      dur="6.5s"
+                      repeatCount="indefinite"
+                      values="
+                        M 110 470 C 165 462, 225 480, 290 472 C 365 464, 445 452, 535 466 C 548 485, 536 565, 520 565 C 504 565, 502 496, 474 494 C 446 492, 442 635, 424 635 C 406 635, 404 504, 372 498 C 340 492, 336 602, 318 602 C 300 602, 296 498, 260 494 C 224 490, 218 556, 202 556 C 186 556, 180 494, 142 488 C 118 484, 106 476, 110 470 Z;
+                        M 110 470 C 168 466, 228 476, 290 475 C 362 468, 442 456, 535 466 C 548 485, 538 592, 520 592 C 502 592, 502 496, 474 494 C 446 492, 444 662, 424 662 C 404 662, 404 504, 372 498 C 340 492, 338 628, 318 628 C 298 628, 296 498, 260 494 C 224 490, 220 578, 202 578 C 184 578, 180 494, 142 488 C 118 484, 106 476, 110 470 Z;
+                        M 110 470 C 165 462, 225 480, 290 472 C 365 464, 445 452, 535 466 C 548 485, 536 565, 520 565 C 504 565, 502 496, 474 494 C 446 492, 442 635, 424 635 C 406 635, 404 504, 372 498 C 340 492, 336 602, 318 602 C 300 602, 296 498, 260 494 C 224 490, 218 556, 202 556 C 186 556, 180 494, 142 488 C 118 484, 106 476, 110 470 Z
+                      "
+                    />
+                  </path>
+
+                  <path
+                    fill="none"
+                    stroke="url(#cheddarHighlightGrad)"
+                    stroke-width="5"
+                    stroke-linecap="round"
+                    d="M 202 496 L 202 544 M 318 502 L 318 588 M 424 500 L 424 620 M 520 494 L 520 552"
+                  />
+                </svg>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- =======================================================================
+         FLUID LIQUID CHEESE CASCADE TRANSITION (Hero -> "La Carta")
+         ======================================================================= -->
+    <div
+      id="cheese-bridge-wrapper"
+      aria-hidden="true"
+      class="pointer-events-none absolute left-0 right-0 -bottom-[118px] sm:-bottom-[148px] h-[160px] sm:h-[200px] z-30 overflow-visible"
+    >
+      <canvas id="hero-cheese-cascade-canvas" class="w-full h-full block"></canvas>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       3. MENU IN INTERACTIVE TABS ("Entradas", "Principales", "Postres")
+       ========================================================================= -->
+  <section id="carta" class="pt-[96px] sm:pt-[112px] pb-[64px] lg:pt-[144px] lg:pb-[120px] border-b border-hairline bg-obsidian relative z-10">
+    <div class="canvas-container">
+      
+      <!-- Section Header + Tab Controls -->
+      <div class="grid-12 items-end mb-8">
+        <div class="col-span-4 md:col-span-4 lg:col-span-7 space-y-2">
+          <p class="text-xs font-bold uppercase tracking-[0.22em] text-ember">
+            <span class="text-reveal-box" data-reveal-delay="0"><span class="trb-inner">SABORES RECIÉN HECHOS · DESDE S/ 8 HASTA S/ 20</span></span>
+          </p>
+          <h2 class="font-serif font-bold text-4xl sm:text-5xl lg:text-6xl text-alabaster">
+            <span class="text-reveal-box" data-reveal-delay="110"><span class="trb-inner">Elige tu antojo perfecto de hoy</span></span>
+          </h2>
+          <p class="text-base text-linen max-w-xl">
+            <span class="text-reveal-box" data-reveal-delay="220"><span class="trb-inner">Disfruta platos calientes y jugosos en cada visita: carne 100% fresca del día, pan brioche tibio y salsas artesanales preparadas al instante.</span></span>
+          </p>
+        </div>
+
+        <!-- Interactive Category Tabs -->
+        <div class="col-span-4 md:col-span-4 lg:col-span-5 flex lg:justify-end">
+          <div role="tablist" aria-label="Categorías del menú" class="inline-flex p-1 gap-1 rounded-xl bg-mahogany border border-hairline w-full sm:w-auto">
+            <button
+              type="button"
+              role="tab"
+              id="tab-entradas"
+              aria-selected="false"
+              aria-controls="panel-menu"
+              data-category="entradas"
+              class="menu-tab interactive-pill flex-1 sm:flex-initial px-3 py-2 rounded-lg text-sm font-semibold text-linen hover:text-alabaster"
+            >
+              Entradas
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-principales"
+              aria-selected="true"
+              aria-controls="panel-menu"
+              data-category="principales"
+              class="menu-tab interactive-pill flex-1 sm:flex-initial px-3 py-2 rounded-lg text-sm font-bold bg-ember text-obsidian"
+            >
+              Principales
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-postres"
+              aria-selected="false"
+              aria-controls="panel-menu"
+              data-category="postres"
+              class="menu-tab interactive-pill flex-1 sm:flex-initial px-3 py-2 rounded-lg text-sm font-semibold text-linen hover:text-alabaster"
+            >
+              Postres
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Panel Grid (12-column responsive cards) -->
+      <div id="panel-menu" role="tabpanel" aria-labelledby="tab-principales" class="grid-12">
+        <!-- Populated dynamically via JavaScript -->
+      </div>
+
+      <!-- Editorial Product Showcase with Spotlight Hover ("Vitrina de Productos con Hover") -->
+      <div class="mt-10 pt-8 border-t border-hairline space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div class="space-y-1">
+            <p class="text-xs font-bold uppercase tracking-[0.22em] text-ember">
+              VITRINA ESTELAR · PASA EL CURSOR O TOCA CADA CREACIÓN
+            </p>
+            <h3 class="font-serif font-bold text-3xl sm:text-4xl text-alabaster">
+              Vitrina de productos de la casa
+            </h3>
+          </div>
+          <p class="text-xs sm:text-sm text-linen max-w-md">
+            Explora de cerca el punto de cocción, corte y textura de nuestras 4 especialidades más pedidas en Huacho.
+          </p>
+        </div>
+
+        <div id="vitrina-showcase-grid" class="vitrina-grid grid-12">
+          <!-- Vitrina Item 1 -->
+          <article tabindex="0" class="vitrina-card col-span-4 md:col-span-4 lg:col-span-3 rounded-2xl overflow-hidden bg-mahogany border border-hairline cursor-pointer group">
+            <div class="relative aspect-[4/5] overflow-hidden bg-obsidian">
+              <img
+                src="http://googleusercontent.com/map_content/0"
+                onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=85';"
+                alt="Vitrina MakBURGUER: Doble Smash Cheddar Chorreando con Tocino Ahumado"
+                class="vitrina-img culinary-grade w-full h-full object-cover"
+                loading="lazy"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/45 to-transparent"></div>
+
+              <div class="absolute top-2 left-2 right-2 flex items-center justify-between gap-1">
+                <span class="px-2 py-1 rounded-full bg-obsidian/90 border border-hairline text-[11px] font-bold uppercase tracking-wider text-ember">
+                  #01 Más Pedida
+                </span>
+                <span class="px-2 py-1 rounded-lg bg-ember text-obsidian font-bold text-xs">
+                  S/ 17.00
+                </span>
+              </div>
+
+              <div class="absolute inset-x-0 bottom-0 p-3 space-y-1">
+                <p class="text-[11px] font-bold uppercase tracking-widest text-ember">300 g Res · Doble Cheddar</p>
+                <h4 class="font-serif font-bold text-2xl text-alabaster leading-tight">
+                  Doble Smash Ahumada
+                </h4>
+
+                <div class="vitrina-reveal-drawer pt-2 space-y-2 border-t border-hairline/80">
+                  <p class="text-xs text-linen leading-relaxed">
+                    Sellado en plancha de hierro a 220 °C con queso cheddar fundido al vapor y tocino crocante.
+                  </p>
+                  <div class="flex items-center justify-between">
+                    <span class="text-[11px] text-ember font-semibold">Punto: Jugoso</span>
+                    <a
+                      href="https://wa.me/51970509985?text=Hola%20MakBURGUER%20%F0%9F%8D%94%2C%20quiero%20pedir%20la%20Doble%20Smash%20Ahumada%20(S%2F%2017.00)."
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="btn-primary px-2 py-1 rounded-lg text-xs inline-flex items-center gap-1"
+                    >
+                      <span>Pedir ahora</span>
+                      <i data-lucide="arrow-up-right" stroke-width="1.5" class="w-6 h-6"></i>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Vitrina Item 2 -->
+          <article tabindex="0" class="vitrina-card col-span-4 md:col-span-4 lg:col-span-3 rounded-2xl overflow-hidden bg-mahogany border border-hairline cursor-pointer group">
+            <div class="relative aspect-[4/5] overflow-hidden bg-obsidian">
+              <img
+                src="https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?auto=format&fit=crop&w=900&q=85"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x1000/1C1714/E08A3C?text=La+Huachana+Brava';"
+                alt="Vitrina MakBURGUER: La Huachana Brava con Tocino y Aros Crocantes"
+                class="vitrina-img culinary-grade w-full h-full object-cover"
+                loading="lazy"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/45 to-transparent"></div>
+
+              <div class="absolute top-2 left-2 right-2 flex items-center justify-between gap-1">
+                <span class="px-2 py-1 rounded-full bg-obsidian/90 border border-hairline text-[11px] font-bold uppercase tracking-wider text-ember">
+                  #02 Firma Local
+                </span>
+                <span class="px-2 py-1 rounded-lg bg-ember text-obsidian font-bold text-xs">
+                  S/ 18.00
+                </span>
+              </div>
+
+              <div class="absolute inset-x-0 bottom-0 p-3 space-y-1">
+                <p class="text-[11px] font-bold uppercase tracking-widest text-ember">Sazón Huachana · Huevo &amp; Tocino</p>
+                <h4 class="font-serif font-bold text-2xl text-alabaster leading-tight">
+                  La Huachana Brava
+                </h4>
+
+                <div class="vitrina-reveal-drawer pt-2 space-y-2 border-t border-hairline/80">
+                  <p class="text-xs text-linen leading-relaxed">
+                    Carne artesanal a la brasa, huevo montado, aros de cebolla dorados y crema de ají amarillo.
+                  </p>
+                  <div class="flex items-center justify-between">
+                    <span class="text-[11px] text-ember font-semibold">Toque: Criollo</span>
+                    <a
+                      href="https://wa.me/51970509985?text=Hola%20MakBURGUER%20%F0%9F%8D%94%2C%20quiero%20pedir%20La%20Huachana%20Brava%20(S%2F%2018.00)."
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="btn-primary px-2 py-1 rounded-lg text-xs inline-flex items-center gap-1"
+                    >
+                      <span>Pedir ahora</span>
+                      <i data-lucide="arrow-up-right" stroke-width="1.5" class="w-6 h-6"></i>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Vitrina Item 3 -->
+          <article tabindex="0" class="vitrina-card col-span-4 md:col-span-4 lg:col-span-3 rounded-2xl overflow-hidden bg-mahogany border border-hairline cursor-pointer group">
+            <div class="relative aspect-[4/5] overflow-hidden bg-obsidian">
+              <img
+                src="https://images.unsplash.com/photo-1553979459-d2229ba7433b?auto=format&fit=crop&w=900&q=85"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x1000/1C1714/E08A3C?text=Trufa+y+Hongos';"
+                alt="Vitrina MakBURGUER: Trufa y Hongos Silvestres en Brioche"
+                class="vitrina-img culinary-grade w-full h-full object-cover"
+                loading="lazy"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/45 to-transparent"></div>
+
+              <div class="absolute top-2 left-2 right-2 flex items-center justify-between gap-1">
+                <span class="px-2 py-1 rounded-full bg-obsidian/90 border border-hairline text-[11px] font-bold uppercase tracking-wider text-ember">
+                  #03 Gourmet
+                </span>
+                <span class="px-2 py-1 rounded-lg bg-ember text-obsidian font-bold text-xs">
+                  S/ 19.00
+                </span>
+              </div>
+
+              <div class="absolute inset-x-0 bottom-0 p-3 space-y-1">
+                <p class="text-[11px] font-bold uppercase tracking-widest text-ember">Portobello · Queso Edam</p>
+                <h4 class="font-serif font-bold text-2xl text-alabaster leading-tight">
+                  Trufa &amp; Hongos
+                </h4>
+
+                <div class="vitrina-reveal-drawer pt-2 space-y-2 border-t border-hairline/80">
+                  <p class="text-xs text-linen leading-relaxed">
+                    Champiñones salteados al vino tinto, queso edam fundido y mayonesa trufada en brioche tibio.
+                  </p>
+                  <div class="flex items-center justify-between">
+                    <span class="text-[11px] text-ember font-semibold">Aroma: Trufado</span>
+                    <a
+                      href="https://wa.me/51970509985?text=Hola%20MakBURGUER%20%F0%9F%8D%94%2C%20quiero%20pedir%20la%20Trufa%20%26%20Hongos%20(S%2F%2019.00)."
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="btn-primary px-2 py-1 rounded-lg text-xs inline-flex items-center gap-1"
+                    >
+                      <span>Pedir ahora</span>
+                      <i data-lucide="arrow-up-right" stroke-width="1.5" class="w-6 h-6"></i>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Vitrina Item 4 -->
+          <article tabindex="0" class="vitrina-card col-span-4 md:col-span-4 lg:col-span-3 rounded-2xl overflow-hidden bg-mahogany border border-hairline cursor-pointer group">
+            <div class="relative aspect-[4/5] overflow-hidden bg-obsidian">
+              <img
+                src="https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=900&q=85"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x1000/1C1714/E08A3C?text=BBQ+Costilla';"
+                alt="Vitrina MakBURGUER: BBQ Costilla Deshilachada 6 Horas"
+                class="vitrina-img culinary-grade w-full h-full object-cover"
+                loading="lazy"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/45 to-transparent"></div>
+
+              <div class="absolute top-2 left-2 right-2 flex items-center justify-between gap-1">
+                <span class="px-2 py-1 rounded-full bg-obsidian/90 border border-hairline text-[11px] font-bold uppercase tracking-wider text-ember">
+                  #04 Cocción Lenta
+                </span>
+                <span class="px-2 py-1 rounded-lg bg-ember text-obsidian font-bold text-xs">
+                  S/ 20.00
+                </span>
+              </div>
+
+              <div class="absolute inset-x-0 bottom-0 p-3 space-y-1">
+                <p class="text-[11px] font-bold uppercase tracking-widest text-ember">6 Horas · BBQ Chancaca</p>
+                <h4 class="font-serif font-bold text-2xl text-alabaster leading-tight">
+                  BBQ Costilla Pulled
+                </h4>
+
+                <div class="vitrina-reveal-drawer pt-2 space-y-2 border-t border-hairline/80">
+                  <p class="text-xs text-linen leading-relaxed">
+                    Res a la brasa coronada con cerdo deshilachado en glaseado artesanal de chancaca y cheddar.
+                  </p>
+                  <div class="flex items-center justify-between">
+                    <span class="text-[11px] text-ember font-semibold">Glaseado: Ahumado</span>
+                    <a
+                      href="https://wa.me/51970509985?text=Hola%20MakBURGUER%20%F0%9F%8D%94%2C%20quiero%20pedir%20la%20BBQ%20Costilla%20Pulled%20(S%2F%2020.00)."
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="btn-primary px-2 py-1 rounded-lg text-xs inline-flex items-center gap-1"
+                    >
+                      <span>Pedir ahora</span>
+                      <i data-lucide="arrow-up-right" stroke-width="1.5" class="w-6 h-6"></i>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Direct Action Strip below Menu -->
+      <div class="mt-8 p-4 rounded-2xl bg-mahogany border border-hairline flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div class="space-y-1">
+          <p class="font-serif font-bold text-2xl text-alabaster">Disfruta tu pedido donde prefieras sin complicaciones</p>
+          <p class="text-sm text-linen">Modalidades disponibles: atención en salón, recojo rápido en C. Las Flores 145 y delivery sin contacto.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <a href="#reservar" class="btn-primary px-3 py-2 rounded-xl text-sm">
+            Reservar mesa
+          </a>
+          <a
+            href="https://wa.me/51970509985?text=Hola%20MakBURGUER%20%F0%9F%8D%94%2C%20quisiera%20hacer%20un%20pedido%20de%20la%20carta."
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-secondary px-3 py-2 rounded-xl text-sm inline-flex items-center gap-2"
+          >
+            <i data-lucide="message-circle" stroke-width="1.5" class="w-6 h-6 text-ember"></i>
+            <span>Pedir por WhatsApp</span>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       3B. STRATEGIC 3D TRADITIONAL BURGER CUSTOMIZER
+       - Strict 8px spacing system; 64px mobile / 120px desktop section padding
+       ========================================================================= -->
+  <section id="personalizar-3d" class="py-[64px] lg:py-[120px] border-b border-hairline bg-mahogany/35 relative overflow-hidden">
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_32%_50%,rgba(224,138,60,0.11),transparent_62%)]"></div>
+
+    <div class="canvas-container relative z-10">
+      
+      <!-- Section Heading: Benefit Headline + Technical Supporting Text -->
+      <div class="grid-12 items-end mb-8">
+        <div class="col-span-4 md:col-span-5 lg:col-span-8 space-y-2">
+          <p class="text-xs font-bold uppercase tracking-[0.22em] text-ember">
+            <span class="text-reveal-box" data-reveal-delay="0"><span class="trb-inner">COMPRA CON TOTAL CERTEZA ANTES DE PEDIR</span></span>
+          </p>
+          <h2 class="font-serif font-bold text-4xl sm:text-5xl lg:text-6xl text-alabaster">
+            <span class="text-reveal-box" data-reveal-delay="110"><span class="trb-inner">Mira exactamente cómo llegará tu hamburguesa <span class="italic text-ember">a la mesa</span></span></span>
+          </h2>
+          <p class="text-base text-linen max-w-2xl">
+            Visor interactivo 3D en 360° con vista explosiva por capas: gira cada ingrediente, activa <strong class="text-alabaster">Doble Carne</strong> para duplicar tu porción a 300 g y confirma el precio exacto al instante.
+          </p>
+        </div>
+
+        <div class="col-span-4 md:col-span-3 lg:col-span-4 flex lg:justify-end">
+          <div class="px-3 py-2 rounded-2xl bg-mahogany border border-hairline flex items-center gap-2 text-xs text-linen">
+            <i data-lucide="move-3d" stroke-width="1.5" class="w-6 h-6 text-ember shrink-0"></i>
+            <div>
+              <p class="font-bold text-alabaster">Inspecciona cada detalle sin sorpresas</p>
+              <p>Control táctil 360° y separación de capas en tiempo real</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 12-Column Interactive Three.js Stage + Configurator -->
+      <div class="grid-12 items-start">
+        
+        <!-- Left 7 Columns: Hyper-Realistic Three.js WebGL Studio Viewport + Layer Pills -->
+        <div class="col-span-4 md:col-span-8 lg:col-span-7 space-y-3">
+          <div
+            id="burger-3d-viewport"
+            class="relative h-[504px] sm:h-[584px] rounded-2xl bg-mahogany border border-hairline flex flex-col justify-between overflow-hidden select-none"
+            aria-label="Visor interactivo 3D realista de la Hamburguesa Tradicional MakBURGUER"
+          >
+            <!-- Top Stage Telemetry & Camera / Exploded Controls -->
+            <div class="relative z-20 p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+              <div class="pointer-events-auto inline-flex items-center gap-2 px-3 py-1 rounded-full bg-obsidian/90 backdrop-blur-md border border-hairline text-xs font-semibold text-alabaster">
+                <span class="w-2 h-2 rounded-full bg-ember animate-pulse"></span>
+                <span id="stage-mode-label">Porción clásica lista para ti · 150 g de res</span>
+              </div>
+
+              <div class="pointer-events-auto flex items-center gap-2">
+                <button
+                  type="button"
+                  id="btn-mobile-pan-mode"
+                  aria-pressed="false"
+                  class="interactive-pill px-2 py-1 rounded-xl bg-obsidian/90 backdrop-blur-md border border-hairline text-xs font-semibold text-linen hover:text-alabaster inline-flex items-center gap-1"
+                >
+                  <i data-lucide="hand" stroke-width="1.5" class="w-6 h-6 text-ember"></i>
+                  <span id="pan-btn-text">Mover cámara</span>
+                </button>
+                <button
+                  type="button"
+                  id="btn-toggle-labels"
+                  aria-pressed="true"
+                  class="interactive-pill px-2 py-1 rounded-xl bg-obsidian/90 backdrop-blur-md border border-ember text-xs font-semibold text-alabaster inline-flex items-center gap-1"
+                >
+                  <i data-lucide="tag" stroke-width="1.5" class="w-6 h-6 text-ember"></i>
+                  <span id="labels-btn-text">Etiquetas: ON</span>
+                </button>
+                <button
+                  type="button"
+                  id="btn-explode-view"
+                  aria-pressed="false"
+                  class="interactive-pill px-2 py-1 rounded-xl bg-obsidian/90 backdrop-blur-md border border-hairline text-xs font-semibold text-linen hover:text-alabaster inline-flex items-center gap-1"
+                >
+                  <i data-lucide="layers" stroke-width="1.5" class="w-6 h-6 text-ember"></i>
+                  <span id="explode-btn-text">Separar capas</span>
+                </button>
+                <button
+                  type="button"
+                  id="btn-reset-3d"
+                  aria-label="Restaurar cámara 3D"
+                  title="Centrar ángulo 3D"
+                  class="interactive-pill p-1 rounded-xl bg-obsidian/90 backdrop-blur-md border border-hairline text-linen hover:text-alabaster"
+                >
+                  <i data-lucide="rotate-ccw" stroke-width="1.5" class="w-6 h-6 text-ember"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Subtle Atmospheric Steam Wisps -->
+            <div aria-hidden="true" class="pointer-events-none absolute top-14 left-1/2 -translate-x-1/2 flex gap-8 z-10">
+              <span class="steam-wisp w-8 h-20 rounded-full bg-alabaster/10 blur-xl" style="animation-delay: 0s;"></span>
+              <span class="steam-wisp w-10 h-24 rounded-full bg-ember/15 blur-xl" style="animation-delay: 1.4s;"></span>
+              <span class="steam-wisp w-8 h-20 rounded-full bg-alabaster/10 blur-xl" style="animation-delay: 2.7s;"></span>
+            </div>
+
+            <!-- Sizzle Shockwave Ring on Double Meat / Layer Drop -->
+            <div
+              id="sizzle-flash-ring"
+              aria-hidden="true"
+              class="pointer-events-none absolute top-1/2 left-1/2 w-[300px] sm:w-[360px] h-[300px] sm:h-[360px] rounded-full border-2 border-ember/85 opacity-0 z-10"
+            ></div>
+
+            <!-- 3D Projected Floating Ingredient Callout Badges Layer -->
+            <div id="burger-callout-layer" class="absolute inset-0 z-20 pointer-events-none overflow-hidden">
+              <!-- Populated and updated in real time by 3D projection -->
+            </div>
+
+            <!-- WebGL Canvas Host -->
+            <div id="burger-3d-canvas-wrap" class="absolute inset-0 z-0 cursor-grab active:cursor-grabbing"></div>
+
+            <!-- Graceful Fallback if WebGL is unavailable -->
+            <div id="burger-3d-fallback" class="hidden absolute inset-0 z-10 flex flex-col items-center justify-center p-6 text-center bg-mahogany">
+              <img
+                src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=85"
+                alt="Hamburguesa Tradicional Doble Carne MakBURGUER"
+                class="w-64 h-48 object-cover rounded-2xl border border-hairline mb-3"
+              />
+              <p class="font-serif font-bold text-2xl text-alabaster">Arma tu hamburguesa ideal a tu medida</p>
+              <p class="text-xs text-linen mt-1 max-w-md">Personaliza tu porción con doble carne de 300 g, queso cheddar fundido y tocino ahumado usando los controles de la derecha.</p>
+            </div>
+
+            <!-- Bottom Telemetry Bar -->
+            <div class="relative z-20 p-3 sm:p-4 pointer-events-none">
+              <div class="px-3 py-2 rounded-xl bg-obsidian/85 backdrop-blur-md border border-hairline/90 flex flex-wrap items-center justify-between gap-2 text-xs text-linen">
+                <span class="inline-flex items-center gap-2">
+                  <i data-lucide="eye" stroke-width="1.5" class="w-6 h-6 text-ember"></i>
+                  <span>En celular: desliza con 1 dedo para girar o 2 dedos / «Mover cámara» para panear</span>
+                </span>
+                <span id="stage-weight-badge" class="font-bold text-ember">Porción de carne: 150 g</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Clean Interactive Layer Pills Bar (Immediate Visual Inventory of Every Layer Inside) -->
+          <div class="p-3 rounded-2xl bg-mahogany border border-hairline space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold uppercase tracking-wider text-ember">Todo lo que saboreas en tu hamburguesa</span>
+              <span class="text-linen">Toca una etiqueta para resaltarla en 3D</span>
+            </div>
+            <div id="layer-pills-bar" class="flex flex-wrap gap-2">
+              <!-- Populated dynamically based on active ingredients -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 5 Columns: Culinary Customizer Controls (Customer Benefit Headlines + Technical Specs) -->
+        <div class="col-span-4 md:col-span-8 lg:col-span-5 p-4 sm:p-5 rounded-2xl bg-mahogany border border-hairline space-y-4">
+          
+          <div class="flex items-start justify-between gap-2 pb-3 border-b border-hairline">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-[0.2em] text-ember">PERSONALIZADA A TU APETITO</span>
+              <h3 class="font-serif font-bold text-3xl text-alabaster mt-1">
+                MakBURGUER Tradicional
+              </h3>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="block text-xs text-linen">Total</span>
+              <span id="custom-burger-price" class="font-serif font-bold text-4xl text-ember">S/ 14.00</span>
+            </div>
+          </div>
+
+          <!-- Step 1: Single vs Double Meat Selector (Benefit Headline + Technical Supporting Text) -->
+          <div class="space-y-2">
+            <label class="block text-sm font-semibold text-alabaster">
+              1. Elige el tamaño ideal para saciar tu hambre
+            </label>
+            <div role="radiogroup" aria-label="Cantidad de carne" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button
+                type="button"
+                role="radio"
+                id="meat-single-btn"
+                aria-checked="true"
+                class="interactive-pill p-3 rounded-xl bg-ember border border-ember text-left text-obsidian transition-all"
+              >
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-sm">Equilibrio clásico</span>
+                  <span class="text-xs font-bold px-2 py-1 rounded bg-obsidian/15">S/ 14.00</span>
+                </div>
+                <p class="text-xs mt-1 opacity-90">1 medallón de 150 g · 100% res a la brasa</p>
+              </button>
+
+              <button
+                type="button"
+                role="radio"
+                id="meat-double-btn"
+                aria-checked="false"
+                class="interactive-pill p-3 rounded-xl bg-obsidian border border-hairline text-left text-alabaster transition-all"
+              >
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-sm text-ember">Doble jugosidad y contundencia</span>
+                  <span class="text-xs font-bold px-2 py-1 rounded bg-ember/20 text-ember">+S/ 5.00</span>
+                </div>
+                <p class="text-xs text-linen mt-1">Doble medallón (300 g) + doble cheddar fundido</p>
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 2: Optional 3D Layers (Benefit Headline + Technical Supporting Text) -->
+          <div class="space-y-2">
+            <span class="block text-sm font-semibold text-alabaster">
+              2. Potencia el sabor y la textura a tu gusto
+            </span>
+
+            <div class="space-y-2">
+              <!-- Extra Melted Cheddar -->
+              <button
+                type="button"
+                id="toggle-extra-cheese"
+                aria-pressed="false"
+                class="interactive-pill w-full p-3 rounded-xl bg-obsidian border border-hairline flex items-center justify-between text-left"
+              >
+                <div class="flex items-center gap-2">
+                  <span id="check-extra-cheese" class="w-6 h-6 rounded border border-linen/50 flex items-center justify-center text-obsidian">
+                    <i data-lucide="check" stroke-width="1.5" class="w-6 h-6 hidden"></i>
+                  </span>
+                  <div>
+                    <p class="text-sm font-semibold text-alabaster">Cremosidad fundida en cada bocado</p>
+                    <p class="text-xs text-linen">Lámina adicional de queso cheddar derretido al vapor</p>
+                  </div>
+                </div>
+                <span class="text-xs font-bold text-ember">+S/ 2.00</span>
+              </button>
+
+              <!-- Crispy Smoked Bacon -->
+              <button
+                type="button"
+                id="toggle-bacon"
+                aria-pressed="false"
+                class="interactive-pill w-full p-3 rounded-xl bg-obsidian border border-hairline flex items-center justify-between text-left"
+              >
+                <div class="flex items-center gap-2">
+                  <span id="check-bacon" class="w-6 h-6 rounded border border-linen/50 flex items-center justify-center text-obsidian">
+                    <i data-lucide="check" stroke-width="1.5" class="w-6 h-6 hidden"></i>
+                  </span>
+                  <div>
+                    <p class="text-sm font-semibold text-alabaster">Toque ahumado y crocante irresistible</p>
+                    <p class="text-xs text-linen">Tiras de tocino ahumado doradas en plancha de hierro</p>
+                  </div>
+                </div>
+                <span class="text-xs font-bold text-ember">+S/ 3.00</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Ingredient Summary -->
+          <div class="p-3 rounded-xl bg-obsidian border border-hairline space-y-1">
+            <p class="text-xs font-bold uppercase tracking-wider text-ember">Resumen listo para cocina</p>
+            <p id="custom-burger-summary" class="text-xs sm:text-sm text-linen leading-relaxed">
+              Pan brioche artesanal con ajonjolí, salsa aioli ahumada Mak, lechuga mantequilla, tomate, aros de cebolla morada, pepinillos, cheddar fundido y 1 medallón de carne a la brasa (150 g).
+            </p>
+          </div>
+
+          <!-- Primary & Secondary Actions -->
+          <div class="pt-1 flex flex-col sm:flex-row gap-2">
+            <a
+              id="custom-burger-whatsapp"
+              href="https://wa.me/51970509985?text=Hola%20MakBURGUER%20%F0%9F%8D%94%2C%20quiero%20pedir%20mi%20Hamburguesa%20Tradicional%20(Simple%20150g)%20por%20S%2F%2014.00."
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-primary flex-1 px-4 py-2 rounded-xl text-sm inline-flex items-center justify-center gap-2"
+            >
+              <i data-lucide="message-circle" stroke-width="1.5" class="w-6 h-6"></i>
+              <span>Pedir esta Tradicional por WhatsApp</span>
+            </a>
+
+            <a
+              href="#reservar"
+              class="btn-secondary px-3 py-2 rounded-xl text-sm inline-flex items-center justify-center gap-1"
+            >
+              <span>Reservar mesa</span>
+            </a>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       4. PINNED SECTION (Chef Story Fixed While Process Photos Scroll)
+       - Strict 8px spacing system; 64px mobile / 120px desktop section padding
+       ========================================================================= -->
+  <section id="el-arte" class="py-[64px] lg:py-[120px] border-b border-hairline bg-mahogany/40">
+    <div class="canvas-container">
+      <div class="grid-12 items-start">
+        
+        <!-- Left Column (5 cols on desktop): Sticky Chef Story -->
+        <div class="col-span-4 md:col-span-8 lg:col-span-5 lg:sticky lg:top-[128px] space-y-4">
+          <div class="space-y-2">
+            <p class="text-xs font-bold uppercase tracking-[0.22em] text-ember">
+              <span class="text-reveal-box" data-reveal-delay="0"><span class="trb-inner">POR QUÉ SABE MEJOR DESDE EL PRIMER BOCADO</span></span>
+            </p>
+            <h2 class="font-serif font-bold text-4xl sm:text-5xl leading-[1.08] text-alabaster">
+              <span class="text-reveal-box" data-reveal-delay="110"><span class="trb-inner">Sabores auténticos hechos al momento <span class="italic text-ember">para ti.</span></span></span>
+            </h2>
+          </div>
+
+          <p class="text-base text-linen leading-relaxed">
+            Disfruta una hamburguesa llena de jugo natural y aroma a brasa real, sin atajos ni productos congelados. Cada mañana seleccionamos y picamos cortes frescos de res en nuestra cocina de C. Las Flores para garantizar suavidad y sabor intenso en cada bocado.
+          </p>
+
+          <p class="text-base text-linen leading-relaxed">
+            Recibes tu pedido recién salido del fuego: doramos nuestro pan brioche en mantequilla clarificada segundos antes de servir para que llegue tibio, esponjoso y con el equilibrio perfecto entre crocancia y cremosidad.
+          </p>
+
+          <!-- Craft Pillars: Benefit Headline + Technical Supporting Spec -->
+          <div class="pt-2 border-t border-hairline grid grid-cols-2 gap-3">
+            <div class="space-y-1">
+              <p class="font-serif font-bold text-2xl sm:text-3xl text-ember leading-tight">Frescura auténtica en cada mordida</p>
+              <p class="text-xs text-linen">Carne 100% fresca molida el mismo día, sin congelados ni conservantes.</p>
+            </div>
+            <div class="space-y-1">
+              <p class="font-serif font-bold text-2xl sm:text-3xl text-ember leading-tight">Jugosidad máxima garantizada</p>
+              <p class="text-xs text-linen">Sellado rápido sobre plancha de hierro a 220 °C con costra caramelizada.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column (7 cols on desktop): Process Steps with Benefit Headlines + Technical Supporting Text -->
+        <div class="col-span-4 md:col-span-8 lg:col-span-7 space-y-6">
+          
+          <!-- Step 1: Benefit Headline + Technical Support -->
+          <figure class="reveal rounded-2xl overflow-hidden bg-mahogany border border-hairline">
+            <div class="relative aspect-[16/11] overflow-hidden bg-obsidian">
+              <img
+                src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=1200&q=85"
+                onerror="this.onerror=null;this.src='https://placehold.co/1200x825/1C1714/E08A3C?text=Sellado+en+Plancha+de+Hierro';"
+                alt="Detrás de escena en cocina: medallones de carne fresca sellándose sobre plancha candente con humo aromático"
+                class="culinary-grade w-full h-full object-cover hover:scale-105"
+                loading="lazy"
+              />
+              <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_48%,rgba(18,15,13,0.68)_100%)]"></div>
+              <span class="absolute top-3 left-3 px-2 py-1 rounded-full bg-obsidian/88 backdrop-blur-md border border-hairline text-[11px] font-bold uppercase tracking-wider text-ember">
+                Beneficio 01 · Jugosidad Sellada
+              </span>
+            </div>
+            <figcaption class="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-t border-hairline">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-ember">Sellado al instante a 220 °C</span>
+                <h3 class="font-serif font-bold text-2xl text-alabaster">Conserva todo su jugo natural hasta el final</h3>
+              </div>
+              <p class="text-xs text-linen max-w-xs">
+                Plancha de hierro candente que crea una costra Maillard dorada y retiene la humedad interna de la carne.
+              </p>
+            </figcaption>
+          </figure>
+
+          <!-- Step 2: Benefit Headline + Technical Support -->
+          <figure class="reveal rounded-2xl overflow-hidden bg-mahogany border border-hairline">
+            <div class="relative aspect-[16/11] overflow-hidden bg-obsidian">
+              <img
+                src="https://images.unsplash.com/photo-1586190848861-99aa4a171e90?auto=format&fit=crop&w=1200&q=85"
+                onerror="this.onerror=null;this.src='https://placehold.co/1200x825/1C1714/E08A3C?text=Brioche+Tostado+en+Mantequilla';"
+                alt="Primer plano en cocina de pan brioche dorado con ajonjolí tostado en mantequilla clarificada"
+                class="culinary-grade w-full h-full object-cover hover:scale-105"
+                loading="lazy"
+              />
+              <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_48%,rgba(18,15,13,0.68)_100%)]"></div>
+              <span class="absolute top-3 left-3 px-2 py-1 rounded-full bg-obsidian/88 backdrop-blur-md border border-hairline text-[11px] font-bold uppercase tracking-wider text-ember">
+                Beneficio 02 · Suavidad Sin Desarmarse
+              </span>
+            </div>
+            <figcaption class="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-t border-hairline">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-ember">Pan brioche horneado del día</span>
+                <h3 class="font-serif font-bold text-2xl text-alabaster">Miga tibia y firme que abraza cada salsa</h3>
+              </div>
+              <p class="text-xs text-linen max-w-xs">
+                Tostado en mantequilla clarificada antes del armado para evitar que el pan se humedezca o se rompa.
+              </p>
+            </figcaption>
+          </figure>
+
+          <!-- Step 3: Benefit Headline + Technical Support -->
+          <figure class="reveal rounded-2xl overflow-hidden bg-mahogany border border-hairline">
+            <div class="relative aspect-[16/11] overflow-hidden bg-obsidian">
+              <img
+                src="http://googleusercontent.com/map_content/0"
+                onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=1200&q=85';"
+                alt="Producto real MakBURGUER: doble carne a la brasa con queso cheddar derretido chorreando y tocino crujiente"
+                class="culinary-grade w-full h-full object-cover hover:scale-105"
+                loading="lazy"
+              />
+              <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_48%,rgba(18,15,13,0.68)_100%)]"></div>
+              <span class="absolute top-3 left-3 px-2 py-1 rounded-full bg-obsidian/88 backdrop-blur-md border border-hairline text-[11px] font-bold uppercase tracking-wider text-ember">
+                Beneficio 03 · Contraste Cremoso y Crocante
+              </span>
+            </div>
+            <figcaption class="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-t border-hairline">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-ember">Cheddar fundido al vapor y tocino ahumado</span>
+                <h3 class="font-serif font-bold text-2xl text-alabaster">Explosión de sabor en cada capa caliente</h3>
+              </div>
+              <p class="text-xs text-linen max-w-xs">
+                Queso cheddar madurado derretido directamente sobre la carne junto a tiras de tocino crujiente.
+              </p>
+            </figcaption>
+          </figure>
+
+          <!-- Step 4: Benefit Headline + Technical Support -->
+          <figure class="reveal rounded-2xl overflow-hidden bg-mahogany border border-hairline">
+            <div class="relative aspect-[16/11] overflow-hidden bg-obsidian">
+              <img
+                src="https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&fit=crop&w=1200&q=85"
+                onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?auto=format&fit=crop&w=1200&q=85';"
+                alt="Detrás de escena en cocina: chef terminando el emplatado artesanal bajo luz cálida de pase"
+                class="culinary-grade w-full h-full object-cover hover:scale-105"
+                loading="lazy"
+              />
+              <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_48%,rgba(18,15,13,0.68)_100%)]"></div>
+              <span class="absolute top-3 left-3 px-2 py-1 rounded-full bg-obsidian/88 backdrop-blur-md border border-hairline text-[11px] font-bold uppercase tracking-wider text-ember">
+                Beneficio 04 · Atención Cálida y Rápida
+              </span>
+            </div>
+            <figcaption class="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-t border-hairline">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-ember">Servicio directo en C. Las Flores 145</span>
+                <h3 class="font-serif font-bold text-2xl text-alabaster">Relájate en asientos cómodos y disfruta sin prisa</h3>
+              </div>
+              <p class="text-xs text-linen max-w-xs">
+                Emplatado al instante con papas nativas crocantes y salsas de la casa recién emulsionadas.
+              </p>
+            </figcaption>
+          </figure>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       5. REVIEWS WITH STARS (Verified Huacho Google Testimonials)
+       - 64px mobile / 120px desktop section spacing
+       ========================================================================= -->
+  <section id="resenas" class="py-[64px] lg:py-[120px] border-b border-hairline bg-obsidian">
+    <div class="canvas-container">
+      
+      <div class="grid-12 items-end mb-8">
+        <div class="col-span-4 md:col-span-5 lg:col-span-8 space-y-2">
+          <p class="text-xs font-bold uppercase tracking-[0.22em] text-ember">
+            <span class="text-reveal-box" data-reveal-delay="0"><span class="trb-inner">OPINIONES VERIFICADAS EN GOOGLE MAPS</span></span>
+          </p>
+          <h2 class="font-serif font-bold text-4xl sm:text-5xl lg:text-6xl text-alabaster">
+            <span class="text-reveal-box" data-reveal-delay="110"><span class="trb-inner">Lo que dicen nuestros invitados</span></span>
+          </h2>
+        </div>
+
+        <div class="col-span-4 md:col-span-3 lg:col-span-4 flex lg:justify-end">
+          <div class="px-3 py-2 rounded-2xl bg-mahogany border border-hairline flex items-center gap-3">
+            <span class="font-serif font-bold text-4xl text-ember">4.0</span>
+            <div>
+              <div class="flex items-center gap-1 text-ember" aria-label="4.0 de 5 estrellas">
+                <i data-lucide="star" stroke-width="1.5" class="w-6 h-6 fill-ember"></i>
+                <i data-lucide="star" stroke-width="1.5" class="w-6 h-6 fill-ember"></i>
+                <i data-lucide="star" stroke-width="1.5" class="w-6 h-6 fill-ember"></i>
+                <i data-lucide="star" stroke-width="1.5" class="w-6 h-6 fill-ember"></i>
+                <i data-lucide="star" stroke-width="1.5" class="w-6 h-6 text-linen/35"></i>
+              </div>
+              <p class="text-xs text-linen mt-1">Basado en 18 reseñas en Huacho</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Review Cards (4 cols each on 12-col grid) -->
+      <div class="grid-12">
+        
+        <!-- Review 1 -->
+        <article class="reveal col-span-4 md:col-span-4 lg:col-span-4 p-4 rounded-2xl bg-mahogany border border-hairline flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1 text-ember" aria-label="5 de 5 estrellas">
+                <i data-lucide="star" stroke-width="1.5" class="w-6 h-6 fill-ember"></i>
+                <i data-lucide="star" stroke-width="1.5" class="w-6 h-6 fill-ember"></i>
+                <i data-lucide="star" stroke-width="1.5" class="w-6 h-6 fill-ember"></i>
+                <i data-lucide="star" stroke-width="1.5" class="w-6 h-6 fill-ember"></i>
+                <i data-lucide="star" stroke-width="1.5" class="w-6 h-6 fill-ember"></i>
+              </div>
+              <span class="text-xs font-semibold text-ember bg-obsidian px-2 py-1 rounded-full border border-hairline">
+                Local Guide
+              </span>
+            </div>
+
+            <blockquote class="font-serif italic font-semibold text-2xl sm:text-3xl text-alabaster leading-snug">
+              “Excelente, recomendado al 101%.”
+            </blockquote>
+
+            <p class="text-sm text-linen">
+              Consumo reportado por persona: <strong class="text-alabaster">S/ 1 – S/ 20</strong>. Calidad y sabor sobresalientes en cada visita.
+            </p>
+          </div>
+
+          <div class="pt-3 border-t border-hairline flex items-center gap-2">
+            <div class="w-5 h-5 rounded-full bg-ember text-obsidian font-serif font-bold text-lg flex items-center justify-center shrink-0">
+              MZ
+            </div>
+            <div>
+              <p class="text-sm font-bold text-alabaster">Misha Zems</p>
+              <p class="text-xs text-linen">31 reseñas · 147 fotos en Google</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Review 2 -->
+        <article class="reveal col-span-4 md:col-span-4 lg:col-span-4 p-4 rounded-2xl bg-mahogany border border-hairline flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1 text-ember" aria-label="5 de 5 estrellas">
+                <i data-lucide="star" stroke-width="1.5" class="w-6 h-6 fill-ember"></i>
+                <i data-lucide="star" stroke-width="1.5" class="w-6 h-6 fill-ember"></i>
+                <i data-lucide="star" stroke-width="1.5" class="w-6 h-6 fill-ember"></i>
+                <i data-lucide="star" stroke-width="1.5" class="w-6 h-6 fill-ember"></i>
+                <i data-lucide="star" stroke-width="1.5" class="w-6 h-6 fill-ember"></i>
+              </div>
+              <span class="text-xs font-semibold text-ember bg-obsidian px-2 py-1 rounded-full border border-hairline">
+                Local Guide
+              </span>
+            </div>
+
+            <blockquote class="font-serif italic font-semibold text-2xl sm:text-3xl text-alabaster leading-snug">
+              “Lugar acogedor, atención esmerada y la carta excelente.”
+            </blockquote>
+
+            <p class="text-sm text-linen">
+              Experiencia en salón: <strong class="text-alabaster">Consumo en local</strong>. Servicio atento desde la bienvenida hasta el último plato.
+            </p>
+          </div>
+
+          <div class="pt-3 border-t border-hairline flex items-center gap-2">
+            <div class="w-5 h-5 rounded-full bg-umber text-ember border border-ember/40 font-serif font-bold text-lg flex items-center justify-center shrink-0">
+              EG
+            </div>
+            <div>
+              <p class="text-sm font-bold text-alabaster">Eder Gil Chacón</p>
+              <p class="text-xs text-linen">94 reseñas · 42 fotos en Google</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Review 3 -->
+        <article class="reveal col-span-4 md:col-span-8 lg:col-span-4 p-4 rounded-2xl bg-mahogany border border-hairline flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1 text-ember" aria-label="4 de 5 estrellas">
+                <i data-lucide="star" stroke-width="1.5" class="w-6 h-6 fill-ember"></i>
+                <i data-lucide="star" stroke-width="1.5" class="w-6 h-6 fill-ember"></i>
+                <i data-lucide="star" stroke-width="1.5" class="w-6 h-6 fill-ember"></i>
+                <i data-lucide="star" stroke-width="1.5" class="w-6 h-6 fill-ember"></i>
+                <i data-lucide="star" stroke-width="1.5" class="w-6 h-6 text-linen/35"></i>
+              </div>
+              <span class="text-xs font-semibold text-ember bg-obsidian px-2 py-1 rounded-full border border-hairline">
+                Local Guide
+              </span>
+            </div>
+
+            <blockquote class="font-serif italic font-semibold text-2xl sm:text-3xl text-alabaster leading-snug">
+              “Buena atención, probé una hamburguesa y estaba agradable. Los asientos son cómodos.”
+            </blockquote>
+
+            <p class="text-sm text-linen">
+              Destacado: <strong class="text-alabaster">Comodidad en salón y calidez del personal</strong> para disfrutar sin prisas.
+            </p>
+          </div>
+
+          <div class="pt-3 border-t border-hairline flex items-center gap-2">
+            <div class="w-5 h-5 rounded-full bg-umber text-ember border border-ember/40 font-serif font-bold text-lg flex items-center justify-center shrink-0">
+              LS
+            </div>
+            <div>
+              <p class="text-sm font-bold text-alabaster">Laura Soledad</p>
+              <p class="text-xs text-linen">30 reseñas · 78 fotos en Google</p>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       6. RESERVATION FORM (Date & Party Size Picker) + LOCATION & HOURS
+       - 64px mobile / 120px desktop section spacing
+       ========================================================================= -->
+  <section id="reservar" class="py-[64px] lg:py-[120px] border-b border-hairline bg-mahogany/30">
+    <div class="canvas-container">
+      <div class="grid-12 items-start">
+        
+        <!-- Left 7 Columns: Interactive Reservation Form -->
+        <div class="col-span-4 md:col-span-8 lg:col-span-7 p-4 sm:p-6 rounded-2xl bg-mahogany border border-hairline">
+          <div class="space-y-2 mb-4">
+            <p class="text-xs font-bold uppercase tracking-[0.22em] text-ember">
+              <span class="text-reveal-box" data-reveal-delay="0"><span class="trb-inner">LLEGA Y SIÉNTATE AL INSTANTE</span></span>
+            </p>
+            <h2 class="font-serif font-bold text-4xl sm:text-5xl text-alabaster">
+              <span class="text-reveal-box" data-reveal-delay="110"><span class="trb-inner">Asegura tu mesa sin hacer fila</span></span>
+            </h2>
+            <p class="text-sm sm:text-base text-linen">
+              Reserva gratuita en C. Las Flores 145, Huacho. Selecciona fecha, hora y grupo dentro de nuestro horario nocturno (7:00 PM – 11:30 PM).
+            </p>
+          </div>
+
+          <form id="reservation-form" class="space-y-4" novalidate>
+            
+            <!-- Party Size Picker (1 to 8+) -->
+            <div>
+              <span id="party-label" class="block text-sm font-semibold text-alabaster mb-2">
+                1. Número de personas
+              </span>
+              <div role="radiogroup" aria-labelledby="party-label" class="grid grid-cols-4 sm:grid-cols-8 gap-1" id="party-size-picker">
+                <button type="button" role="radio" aria-checked="false" data-party="1 persona" class="party-pill interactive-pill py-2 px-1 rounded-xl bg-obsidian border border-hairline text-sm font-semibold text-linen hover:text-alabaster">1</button>
+                <button type="button" role="radio" aria-checked="true" data-party="2 personas" class="party-pill interactive-pill py-2 px-1 rounded-xl bg-ember border border-ember text-sm font-bold text-obsidian">2</button>
+                <button type="button" role="radio" aria-checked="false" data-party="3 personas" class="party-pill interactive-pill py-2 px-1 rounded-xl bg-obsidian border border-hairline text-sm font-semibold text-linen hover:text-alabaster">3</button>
+                <button type="button" role="radio" aria-checked="false" data-party="4 personas" class="party-pill interactive-pill py-2 px-1 rounded-xl bg-obsidian border border-hairline text-sm font-semibold text-linen hover:text-alabaster">4</button>
+                <button type="button" role="radio" aria-checked="false" data-party="5 personas" class="party-pill interactive-pill py-2 px-1 rounded-xl bg-obsidian border border-hairline text-sm font-semibold text-linen hover:text-alabaster">5</button>
+                <button type="button" role="radio" aria-checked="false" data-party="6 personas" class="party-pill interactive-pill py-2 px-1 rounded-xl bg-obsidian border border-hairline text-sm font-semibold text-linen hover:text-alabaster">6</button>
+                <button type="button" role="radio" aria-checked="false" data-party="7 personas" class="party-pill interactive-pill py-2 px-1 rounded-xl bg-obsidian border border-hairline text-sm font-semibold text-linen hover:text-alabaster">7</button>
+                <button type="button" role="radio" aria-checked="false" data-party="8+ personas" class="party-pill interactive-pill py-2 px-1 rounded-xl bg-obsidian border border-hairline text-sm font-semibold text-linen hover:text-alabaster">8+</button>
+              </div>
+            </div>
+
+            <!-- Date Picker & Seating Zone -->
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label for="res-date" class="block text-sm font-semibold text-alabaster mb-1">
+                  2. Fecha de visita
+                </label>
+                <input
+                  id="res-date"
+                  name="res-date"
+                  type="date"
+                  required
+                  class="w-full px-2 py-2 rounded-xl bg-obsidian border border-hairline text-alabaster text-sm font-medium focus:outline-none focus:border-ember"
+                />
+              </div>
+
+              <div>
+                <label for="res-zone" class="block text-sm font-semibold text-alabaster mb-1">
+                  3. Ambiente preferido
+                </label>
+                <select
+                  id="res-zone"
+                  name="res-zone"
+                  class="w-full px-2 py-2 rounded-xl bg-obsidian border border-hairline text-alabaster text-sm font-medium focus:outline-none focus:border-ember"
+                >
+                  <option value="Salón Principal (Asientos cómodos)">Salón Principal (Asientos cómodos)</option>
+                  <option value="Mesa Cerca a la Barra">Mesa Cerca a la Barra</option>
+                  <option value="Mesa Familiar / Grupo">Mesa Familiar / Grupo</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Time Slot Picker (Matching 7:00 PM - 11:30 PM hours) -->
+            <div>
+              <span id="time-label" class="block text-sm font-semibold text-alabaster mb-2">
+                4. Horario nocturno (Apertura 7:00 PM)
+              </span>
+              <div role="radiogroup" aria-labelledby="time-label" class="grid grid-cols-4 gap-1" id="time-slot-picker">
+                <button type="button" role="radio" aria-checked="false" data-time="7:00 PM" class="time-pill interactive-pill py-2 px-1 rounded-xl bg-obsidian border border-hairline text-xs sm:text-sm font-semibold text-linen hover:text-alabaster">7:00 PM</button>
+                <button type="button" role="radio" aria-checked="false" data-time="7:30 PM" class="time-pill interactive-pill py-2 px-1 rounded-xl bg-obsidian border border-hairline text-xs sm:text-sm font-semibold text-linen hover:text-alabaster">7:30 PM</button>
+                <button type="button" role="radio" aria-checked="true" data-time="8:00 PM" class="time-pill interactive-pill py-2 px-1 rounded-xl bg-ember border border-ember text-xs sm:text-sm font-bold text-obsidian">8:00 PM</button>
+                <button type="button" role="radio" aria-checked="false" data-time="8:30 PM" class="time-pill interactive-pill py-2 px-1 rounded-xl bg-obsidian border border-hairline text-xs sm:text-sm font-semibold text-linen hover:text-alabaster">8:30 PM</button>
+                <button type="button" role="radio" aria-checked="false" data-time="9:00 PM" class="time-pill interactive-pill py-2 px-1 rounded-xl bg-obsidian border border-hairline text-xs sm:text-sm font-semibold text-linen hover:text-alabaster">9:00 PM</button>
+                <button type="button" role="radio" aria-checked="false" data-time="9:30 PM" class="time-pill interactive-pill py-2 px-1 rounded-xl bg-obsidian border border-hairline text-xs sm:text-sm font-semibold text-linen hover:text-alabaster">9:30 PM</button>
+                <button type="button" role="radio" aria-checked="false" data-time="10:00 PM" class="time-pill interactive-pill py-2 px-1 rounded-xl bg-obsidian border border-hairline text-xs sm:text-sm font-semibold text-linen hover:text-alabaster">10:00 PM</button>
+                <button type="button" role="radio" aria-checked="false" data-time="10:30 PM" class="time-pill interactive-pill py-2 px-1 rounded-xl bg-obsidian border border-hairline text-xs sm:text-sm font-semibold text-linen hover:text-alabaster">10:30 PM</button>
+              </div>
+            </div>
+
+            <!-- Guest Contact Fields -->
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label for="res-name" class="block text-sm font-semibold text-alabaster mb-1">
+                  Nombre completo
+                </label>
+                <input
+                  id="res-name"
+                  name="res-name"
+                  type="text"
+                  required
+                  placeholder="Ej. Carlos Mendoza"
+                  class="w-full px-2 py-2 rounded-xl bg-obsidian border border-hairline text-alabaster placeholder:text-linen/50 text-sm focus:outline-none focus:border-ember"
+                />
+              </div>
+
+              <div>
+                <label for="res-phone" class="block text-sm font-semibold text-alabaster mb-1">
+                  Teléfono / WhatsApp
+                </label>
+                <input
+                  id="res-phone"
+                  name="res-phone"
+                  type="tel"
+                  required
+                  placeholder="Ej. 987 654 321"
+                  class="w-full px-2 py-2 rounded-xl bg-obsidian border border-hairline text-alabaster placeholder:text-linen/50 text-sm focus:outline-none focus:border-ember"
+                />
+              </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="pt-1 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <button type="submit" class="btn-primary px-4 py-2 rounded-xl text-base inline-flex items-center justify-center gap-2 w-full sm:w-auto">
+                <i data-lucide="calendar-check" stroke-width="1.5" class="w-6 h-6"></i>
+                <span>Confirmar reserva de mesa</span>
+              </button>
+              <span class="text-xs text-linen">
+                Sin cargo por reserva · Confirmación inmediata
+              </span>
+            </div>
+
+            <!-- Dynamic Confirmation Banner -->
+            <div id="reservation-confirmation" class="hidden p-3 rounded-xl bg-obsidian border border-ember space-y-2" role="status" aria-live="polite">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="check-circle-2" stroke-width="1.5" class="w-6 h-6 text-ember shrink-0"></i>
+                  <div>
+                    <p class="font-serif font-bold text-xl text-alabaster">¡Mesa pre-reservada con éxito!</p>
+                    <p id="confirmation-summary" class="text-sm text-linen mt-1"></p>
+                  </div>
+                </div>
+              </div>
+              <div class="pt-1">
+                <a
+                  id="whatsapp-confirm-link"
+                  href="https://wa.me/51970509985"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn-primary px-3 py-2 rounded-lg text-xs inline-flex items-center gap-2"
+                >
+                  <i data-lucide="message-circle" stroke-width="1.5" class="w-6 h-6"></i>
+                  <span>Enviar comprobante por WhatsApp (+51 970 509 985)</span>
+                </a>
+              </div>
+            </div>
+
+          </form>
+        </div>
+
+        <!-- Right 5 Columns: Location & Hours Card -->
+        <div id="ubicacion" class="col-span-4 md:col-span-8 lg:col-span-5 space-y-4">
+          
+          <!-- Location Card -->
+          <div class="p-4 sm:p-5 rounded-2xl bg-mahogany border border-hairline space-y-3">
+            <div class="space-y-1">
+              <p class="text-xs font-bold uppercase tracking-[0.22em] text-ember">
+                UBICACIÓN EN HUACHO
+              </p>
+              <h3 class="font-serif font-bold text-3xl text-alabaster">
+                C. Las Flores 145, Huacho 15136
+              </h3>
+              <p class="text-sm text-linen">
+                Código Plus Google Maps: <strong class="text-alabaster">V9WW+P3 Huacho</strong>
+              </p>
+            </div>
+
+            <!-- Atmospheric Venue & Kitchen Pass Preview -->
+            <div class="relative rounded-xl overflow-hidden border border-hairline aspect-[16/10] bg-obsidian">
+              <img
+                src="https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=900&q=85"
+                onerror="this.onerror=null;this.src='https://placehold.co/900x560/120F0D/E08A3C?text=Salon+MakBURGUER+Huacho';"
+                alt="Salón nocturno con iluminación ámbar cálida y barra de servicio en MakBURGUER Huacho"
+                class="culinary-grade w-full h-full object-cover"
+                loading="lazy"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/35 to-transparent"></div>
+              <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between gap-2">
+                <span class="px-2 py-1 rounded-lg bg-obsidian/90 border border-hairline text-xs font-semibold text-alabaster">
+                  Salón · Para llevar · Delivery sin contacto
+                </span>
+                <a
+                  href="https://www.google.com/maps/search/?api=1&query=MAKBURGUER+C.+Las+Flores+145+Huacho+15136"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn-primary px-3 py-2 rounded-lg text-xs inline-flex items-center gap-1"
+                >
+                  <span>Cómo llegar</span>
+                  <i data-lucide="external-link" stroke-width="1.5" class="w-6 h-6"></i>
+                </a>
+              </div>
+            </div>
+
+            <!-- Direct Phone & Copy Action -->
+            <div class="pt-2 border-t border-hairline flex items-center justify-between gap-2">
+              <div>
+                <p class="text-xs uppercase tracking-wider text-linen">Teléfono y WhatsApp</p>
+                <a href="tel:+51970509985" class="font-serif font-bold text-2xl text-alabaster hover:text-ember transition-colors">
+                  970 509 985
+                </a>
+              </div>
+              <button
+                type="button"
+                onclick="copyAddress()"
+                class="btn-secondary px-3 py-2 rounded-xl text-xs inline-flex items-center gap-2"
+              >
+                <i data-lucide="copy" stroke-width="1.5" class="w-6 h-6 text-ember"></i>
+                <span id="copy-address-label">Copiar dirección</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Hours Card -->
+          <div id="horarios" class="p-4 sm:p-5 rounded-2xl bg-mahogany border border-hairline space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i data-lucide="clock" stroke-width="1.5" class="w-6 h-6 text-ember"></i>
+                <h3 class="font-serif font-bold text-2xl text-alabaster">Horarios de Atención</h3>
+              </div>
+              <span id="live-open-badge" class="px-2 py-1 rounded-full bg-obsidian border border-hairline text-xs font-semibold text-ember">
+                Abre 7:00 PM
+              </span>
+            </div>
+
+            <div class="flex items-center justify-between py-2 border-y border-hairline text-sm">
+              <span class="text-linen">Lunes a Domingo</span>
+              <span class="font-bold text-alabaster">7:00 PM – 11:30 PM</span>
+            </div>
+
+            <p class="text-xs text-linen flex items-start gap-2">
+              <i data-lucide="info" stroke-width="1.5" class="w-6 h-6 text-ember shrink-0"></i>
+              <span>Nota: El feriado de la Inmaculada Concepción podría afectar estos horarios habituales. Consúltanos al 970 509 985.</span>
+            </p>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       7. FINAL CTA BAND (64px mobile / 120px desktop section spacing)
+       ========================================================================= -->
+  <section class="py-[64px] lg:py-[120px] bg-mahogany border-b border-hairline relative overflow-hidden">
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-gradient-to-r from-ember/15 via-transparent to-ember/10"></div>
+    <div class="canvas-container relative z-10">
+      <div class="grid-12 items-center">
+        <div class="col-span-4 md:col-span-5 lg:col-span-8 space-y-2">
+          <p class="text-xs font-bold uppercase tracking-[0.22em] text-ember">
+            <span class="text-reveal-box" data-reveal-delay="0"><span class="trb-inner">ESTA NOCHE EN HUACHO · DESDE LAS 7:00 PM</span></span>
+          </p>
+          <h2 class="font-serif font-bold text-4xl sm:text-5xl lg:text-6xl text-alabaster leading-tight">
+            <span class="text-reveal-box" data-reveal-delay="110"><span class="trb-inner">Tu mesa junto a la brasa te espera hoy.</span></span>
+          </h2>
+          <p class="text-base text-linen max-w-2xl">
+            Disfruta nuestras hamburguesas artesanales recién salidas de la plancha en C. Las Flores 145. Consumo promedio S/ 1 – S/ 20 por persona.
+          </p>
+        </div>
+
+        <div class="col-span-4 md:col-span-3 lg:col-span-4 flex flex-wrap lg:justify-end gap-2">
+          <a href="#reservar" class="btn-primary px-4 py-2 rounded-xl text-base inline-flex items-center gap-2">
+            <i data-lucide="calendar-check" stroke-width="1.5" class="w-6 h-6"></i>
+            <span>Reservar mesa ahora</span>
+          </a>
+          <a href="tel:+51970509985" class="btn-secondary px-4 py-2 rounded-xl text-base inline-flex items-center gap-2">
+            <i data-lucide="phone" stroke-width="1.5" class="w-6 h-6 text-ember"></i>
+            <span>970 509 985</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       8. EDITORIAL FOOTER (Contact, Social Links & Legal)
+       ========================================================================= -->
+  <footer class="py-10 bg-obsidian text-linen">
+    <div class="canvas-container">
+      <div class="grid-12 pb-8 border-b border-hairline">
+        
+        <!-- Brand Column (4 cols) -->
+        <div class="col-span-4 md:col-span-4 lg:col-span-4 space-y-2">
+          <a href="#inicio" class="inline-flex items-center gap-2">
+            <span class="w-5 h-5 rounded-lg bg-ember text-obsidian flex items-center justify-center font-serif font-bold text-2xl">M</span>
+            <span class="font-serif font-bold text-2xl text-alabaster">Mak<span class="text-ember">BURGUER</span></span>
+          </a>
+          <p class="text-sm text-linen max-w-sm leading-relaxed">
+            Hamburguesería artesanal en Huacho. Pan brioche horneado del día, cortes seleccionados a la brasa y hospitalidad cálida todas las noches.
+          </p>
+          <p class="text-xs text-linen">
+            Rango de precios: <strong class="text-alabaster">S/ 1 – S/ 20</strong> por persona.
+          </p>
+        </div>
+
+        <!-- Contact Column (4 cols) -->
+        <div class="col-span-4 md:col-span-4 lg:col-span-4 space-y-2">
+          <h3 class="font-serif font-bold text-xl text-alabaster">Contacto y Dirección</h3>
+          <ul class="space-y-2 text-sm">
+            <li class="flex items-center gap-2">
+              <i data-lucide="map-pin" stroke-width="1.5" class="w-6 h-6 text-ember shrink-0"></i>
+              <span>C. Las Flores 145, Huacho 15136, Perú (V9WW+P3 Huacho)</span>
+            </li>
+            <li class="flex items-center gap-2">
+              <i data-lucide="phone" stroke-width="1.5" class="w-6 h-6 text-ember shrink-0"></i>
+              <a href="tel:+51970509985" class="hover:text-alabaster transition-colors">+51 970 509 985</a>
+            </li>
+            <li class="flex items-center gap-2">
+              <i data-lucide="clock" stroke-width="1.5" class="w-6 h-6 text-ember shrink-0"></i>
+              <span>Abierto todos los días: 7:00 PM – 11:30 PM</span>
+            </li>
+            <li class="flex items-center gap-2">
+              <i data-lucide="utensils" stroke-width="1.5" class="w-6 h-6 text-ember shrink-0"></i>
+              <span>Salón · Para llevar · Delivery sin contacto</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Social & Quick Links Column (4 cols) -->
+        <div class="col-span-4 md:col-span-8 lg:col-span-4 space-y-2">
+          <h3 class="font-serif font-bold text-xl text-alabaster">Síguenos y Visítanos</h3>
+          <p class="text-sm text-linen">
+            Descubre nuestras novedades de temporada y promociones nocturnas en Huacho.
+          </p>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <a
+              href="https://www.instagram.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram de MakBURGUER"
+              class="btn-secondary p-2 rounded-xl inline-flex items-center justify-center"
+            >
+              <i data-lucide="instagram" stroke-width="1.5" class="w-6 h-6 text-ember"></i>
+            </a>
+            <a
+              href="https://www.facebook.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Facebook de MakBURGUER"
+              class="btn-secondary p-2 rounded-xl inline-flex items-center justify-center"
+            >
+              <i data-lucide="facebook" stroke-width="1.5" class="w-6 h-6 text-ember"></i>
+            </a>
+            <a
+              href="https://wa.me/51970509985"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="WhatsApp de MakBURGUER"
+              class="btn-secondary p-2 rounded-xl inline-flex items-center justify-center"
+            >
+              <i data-lucide="message-circle" stroke-width="1.5" class="w-6 h-6 text-ember"></i>
+            </a>
+            <a
+              href="https://www.google.com/maps/search/?api=1&query=MAKBURGUER+C.+Las+Flores+145+Huacho+15136"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Google Maps de MakBURGUER"
+              class="btn-secondary p-2 rounded-xl inline-flex items-center justify-center"
+            >
+              <i data-lucide="map" stroke-width="1.5" class="w-6 h-6 text-ember"></i>
+            </a>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Legal Row -->
+      <div class="pt-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-linen">
+        <p>© 2026 MakBURGUER Huacho. Todos los derechos reservados.</p>
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="button" onclick="openLegalModal('Política de Privacidad', 'En MakBURGUER respetamos la confidencialidad de tus datos personales recopilados únicamente para gestionar tus reservas de mesa o pedidos en C. Las Flores 145, Huacho, conforme a la Ley N° 29733 de Protección de Datos Personales del Perú.')" class="hover:text-alabaster underline underline-offset-4">
+            Política de Privacidad
+          </button>
+          <button type="button" onclick="openLegalModal('Términos y Condiciones', 'Las reservas de mesa se mantienen vigentes hasta 15 minutos después de la hora elegida. Nuestros precios incluyen IGV y el rango habitual por persona es de S/ 1 a S/ 20. Horario sujeto a disponibilidad en fechas festivas como la Inmaculada Concepción.')" class="hover:text-alabaster underline underline-offset-4">
+            Términos y Condiciones
+          </button>
+          <button type="button" onclick="openLegalModal('Libro de Reclamaciones', 'Conforme al Código de Protección y Defensa del Consumidor, MakBURGUER pone a disposición de sus clientes nuestro Libro de Reclamaciones físico en C. Las Flores 145, Huacho 15136, y atención directa al +51 970 509 985.')" class="hover:text-alabaster underline underline-offset-4">
+            Libro de Reclamaciones
+          </button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Accessible Legal Modal Dialog -->
+  <div id="legal-modal" role="dialog" aria-modal="true" aria-labelledby="legal-modal-title" class="hidden fixed inset-0 z-50 bg-obsidian/80 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="max-w-lg w-full p-4 rounded-2xl bg-mahogany border border-hairline space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <h3 id="legal-modal-title" class="font-serif font-bold text-2xl text-alabaster">Aviso Legal</h3>
+        <button type="button" onclick="closeLegalModal()" aria-label="Cerrar ventana legal" class="btn-secondary p-1 rounded-lg">
+          <i data-lucide="x" stroke-width="1.5" class="w-6 h-6"></i>
+        </button>
+      </div>
+      <p id="legal-modal-body" class="text-sm text-linen leading-relaxed"></p>
+      <div class="pt-1 flex justify-end">
+        <button type="button" onclick="closeLegalModal()" class="btn-primary px-3 py-1 rounded-lg text-sm">
+          Entendido
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       JAVASCRIPT: TABBED MENU, RESERVATION ENGINE, EMBER PARTICLES & UI
+       ========================================================================= -->
+  <script>
+    // 1. MENU DATA IN SPANISH (Customer Benefit Headlines + Technical Culinary Details · S/ 8 – S/ 20)
+    const MENU_CATALOG = {
+      entradas: [
+        {
+          name: 'Crocancia dorada con aroma a trufa',
+          price: 'S/ 10.00',
+          tag: 'Bastones de Yuca Trufada',
+          description: 'Yuca amarilla crocante por fuera y cremosa por dentro, perfumada con aceite de trufa y acompañada de crema de ají amarillo ahumado.',
+          image: 'https://images.unsplash.com/photo-1630384060421-cb20d0e0649d?auto=format&fit=crop&w=900&q=85',
+          alt: 'Toma de producto con luz cálida: bastones dorados crocantes servidos con salsa cremosa artesanal'
+        },
+        {
+          name: 'Picante dulce y glaseado a la brasa',
+          price: 'S/ 15.00',
+          tag: 'Alitas en Miel de Rocoto',
+          description: 'Seis alitas doradas a la brasa bañadas en reducción de rocoto dulce, miel de abeja y semillas de ajonjolí tostado.',
+          image: 'https://images.unsplash.com/photo-1527477396000-e27163b481c2?auto=format&fit=crop&w=900&q=85',
+          alt: 'Toma de producto con luz cálida: alitas glaseadas brillantes recién salidas de la parrilla'
+        },
+        {
+          name: 'Relleno fundido y ahumado al instante',
+          price: 'S/ 12.00',
+          tag: 'Tequeños Andinos con Cecina',
+          description: 'Masa crocante rellena de queso fresco fundido y cecina ahumada picada, servidos con guacamole rústico al momento.',
+          image: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=900&q=85',
+          alt: 'Toma de producto con luz cálida: bocaditos dorados crocantes acompañados de salsa artesanal'
+        },
+        {
+          name: 'Acompañamiento rústico recién salido del fuego',
+          price: 'S/ 8.00',
+          tag: 'Papas Nativas al Romero',
+          description: 'Papas peruanas cortadas en gajos con piel, sal de Maras, romero fresco y mayonesa de ajo confitado de la casa.',
+          image: 'https://images.unsplash.com/photo-1576107232684-1279f390859f?auto=format&fit=crop&w=900&q=85',
+          alt: 'Toma de producto con luz cálida: papas rústicas doradas con hierbas aromáticas y aderezo cremoso'
+        }
+      ],
+      principales: [
+        {
+          name: 'Sabor clásico jugoso y equilibrado',
+          price: 'S/ 12.00',
+          tag: 'La MakBURGUER Clásica',
+          description: '150 g de carne de res madurada sellada a la plancha, queso cheddar fundido, cebolla caramelizada, tomate fresco y salsa secreta Mak en pan brioche.',
+          image: 'https://images.unsplash.com/photo-1551782450-a2132b4ba21d?auto=format&fit=crop&w=900&q=85',
+          alt: 'Toma de producto con luz cálida: hamburguesa artesanal clásica con carne jugosa, queso fundido y pan brioche'
+        },
+        {
+          name: 'Doble costra crocante y cheddar chorreando',
+          price: 'S/ 17.00',
+          tag: 'Doble Smash Ahumada',
+          description: 'Doble medallón smash con costra Maillard crocante, doble lámina de cheddar inglés, pepinillos encurtidos y emulsión ahumada.',
+          image: 'http://googleusercontent.com/map_content/0',
+          alt: 'Toma real de producto MakBURGUER: doble carne a la brasa con queso cheddar derretido chorreando y tocino crujiente'
+        },
+        {
+          name: 'Contundencia criolla con toque de ají amarillo',
+          price: 'S/ 18.00',
+          tag: 'La Huachana Brava',
+          description: 'Carne artesanal a la brasa, tocino ahumado crocante, huevo de corral montado, aros de cebolla dorados y crema de ají amarillo.',
+          image: 'https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?auto=format&fit=crop&w=900&q=85',
+          alt: 'Toma de producto con luz cálida: hamburguesa gourmet con tocino ahumado, aros de cebolla y salsa artesanal'
+        },
+        {
+          name: 'Aroma gourmet de trufa y hongos salteados',
+          price: 'S/ 19.00',
+          tag: 'Trufa & Hongos Silvestres',
+          description: 'Carne seleccionada de res, salteado de champiñones portobello al vino tinto, queso edam fundido y mayonesa trufada en brioche tibio.',
+          image: 'https://images.unsplash.com/photo-1553979459-d2229ba7433b?auto=format&fit=crop&w=900&q=85',
+          alt: 'Toma de producto con luz cálida: hamburguesa gourmet con hongos salteados, queso derretido y brioche dorado'
+        },
+        {
+          name: 'Pechuga extra crocante por fuera y tierna por dentro',
+          price: 'S/ 14.00',
+          tag: 'Crispy Chicken Brioche',
+          description: 'Pechuga de pollo marinada en especias de la casa con doble empanizado crocante, ensalada coleslaw cremosa y salsa tártara artesanal.',
+          image: 'https://images.unsplash.com/photo-1615297928064-24977384d0da?auto=format&fit=crop&w=900&q=85',
+          alt: 'Toma de producto con luz cálida: hamburguesa de pollo extra crujiente con ensalada fresca en pan brioche'
+        },
+        {
+          name: 'Tierna cocción lenta con glaseado ahumado',
+          price: 'S/ 20.00',
+          tag: 'BBQ Costilla Deshilachada',
+          description: 'Medallón de res a la brasa coronado con cerdo deshilachado cocinado 6 horas en salsa BBQ de chancaca y cheddar fundido.',
+          image: 'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=900&q=85',
+          alt: 'Toma de producto con luz cálida: hamburguesa de carne a la brasa con cobertura ahumada y queso fundido'
+        }
+      ],
+      postres: [
+        {
+          name: 'Centro líquido de cacao tibio al partirlo',
+          price: 'S/ 12.00',
+          tag: 'Volcán de Chocolate 70%',
+          description: 'Bizcocho tibio de cacao amazónico con centro líquido de chocolate oscuro, servido con crema batida de vainilla.',
+          image: 'https://images.unsplash.com/photo-1624353365286-3f8d62daad51?auto=format&fit=crop&w=900&q=85',
+          alt: 'Toma de producto con luz cálida: volcán de chocolate oscuro tibio con centro fundido'
+        },
+        {
+          name: 'Cierre fresco, cremoso y cítrico',
+          price: 'S/ 11.00',
+          tag: 'Cheesecake de Maracuyá',
+          description: 'Base crocante de galleta especiada, crema suave de queso y cobertura brillante de maracuyá natural.',
+          image: 'https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=900&q=85',
+          alt: 'Toma de producto con luz cálida: porción de cheesecake cremoso con glaseado dorado de maracuyá'
+        },
+        {
+          name: 'Crujiente dulce para compartir en la mesa',
+          price: 'S/ 9.00',
+          tag: 'Churros con Manjar de Olla',
+          description: 'Churros recién fritos espolvoreados con azúcar y canela, acompañados de manjar blanco artesanal tibio.',
+          image: 'https://images.unsplash.com/photo-1624371414361-e670edf4898d?auto=format&fit=crop&w=900&q=85',
+          alt: 'Toma de producto con luz cálida: churros dorados crocantes con canela y dulce de manjar'
+        }
+      ]
+    };
+
+    function refreshIcons() {
+      if (window.lucide) {
+        window.lucide.createIcons({
+          attrs: {
+            width: '24',
+            height: '24',
+            'stroke-width': '1.5'
+          }
+        });
+      }
+    }
+
+    // Render Menu Category Cards
+    function renderMenuTab(category) {
+      const panel = document.getElementById('panel-menu');
+      const items = MENU_CATALOG[category] || MENU_CATALOG.principales;
+      if (!panel) return;
+
+      panel.setAttribute('aria-labelledby', `tab-${category}`);
+
+      panel.innerHTML = items.map((item) => `
+        <article class="dish-card col-span-4 md:col-span-4 lg:col-span-4 rounded-2xl overflow-hidden flex flex-col justify-between">
+          <div>
+            <div class="relative aspect-[16/10] overflow-hidden bg-umber">
+              <img
+                src="${item.image}"
+                onerror="this.onerror=null;this.src='https://placehold.co/900x560/1C1714/E08A3C?text=${encodeURIComponent(item.tag)}';"
+                alt="${item.alt}"
+                loading="lazy"
+                class="culinary-grade w-full h-full object-cover hover:scale-105"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-obsidian/85 via-obsidian/15 to-obsidian/20"></div>
+              <span class="absolute top-2 left-2 px-2 py-1 rounded-lg bg-obsidian/90 border border-hairline text-xs font-semibold text-ember">
+                ${item.tag}
+              </span>
+              <span class="absolute bottom-2 right-2 px-2 py-1 rounded-lg bg-ember text-obsidian font-bold text-sm">
+                ${item.price}
+              </span>
+            </div>
+
+            <div class="p-3 space-y-1">
+              <h3 class="font-serif font-bold text-2xl text-alabaster leading-snug">
+                ${item.name}
+              </h3>
+              <p class="text-sm text-linen leading-relaxed">
+                ${item.description}
+              </p>
+            </div>
+          </div>
+
+          <div class="px-3 pb-3 pt-1 flex items-center justify-between border-t border-hairline/70">
+            <span class="text-xs text-linen">Preparado al momento</span>
+            <a href="#reservar" class="text-xs font-bold text-ember hover:text-emberHover active:text-emberPressed inline-flex items-center gap-1 py-1">
+              <span>Probar en salón</span>
+              <i data-lucide="arrow-up-right" stroke-width="1.5" class="w-6 h-6"></i>
+            </a>
+          </div>
+        </article>
+      `).join('');
+
+      refreshIcons();
+    }
+
+    // Tab Switcher Logic
+    document.querySelectorAll('.menu-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.menu-tab').forEach((t) => {
+          t.setAttribute('aria-selected', 'false');
+          t.classList.remove('bg-ember', 'text-obsidian', 'font-bold');
+          t.classList.add('text-linen', 'font-semibold');
+        });
+
+        tab.setAttribute('aria-selected', 'true');
+        tab.classList.remove('text-linen', 'font-semibold');
+        tab.classList.add('bg-ember', 'text-obsidian', 'font-bold');
+
+        renderMenuTab(tab.dataset.category);
+      });
+    });
+
+    // 2. RESERVATION FORM LOGIC
+    let selectedParty = '2 personas';
+    let selectedTime = '8:00 PM';
+
+    const dateInput = document.getElementById('res-date');
+    if (dateInput) {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      const formattedToday = `${yyyy}-${mm}-${dd}`;
+      dateInput.value = formattedToday;
+      dateInput.min = formattedToday;
+    }
+
+    document.querySelectorAll('.party-pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('.party-pill').forEach((p) => {
+          p.setAttribute('aria-checked', 'false');
+          p.classList.remove('bg-ember', 'border-ember', 'text-obsidian', 'font-bold');
+          p.classList.add('bg-obsidian', 'border-hairline', 'text-linen', 'font-semibold');
+        });
+        pill.setAttribute('aria-checked', 'true');
+        pill.classList.remove('bg-obsidian', 'border-hairline', 'text-linen', 'font-semibold');
+        pill.classList.add('bg-ember', 'border-ember', 'text-obsidian', 'font-bold');
+        selectedParty = pill.dataset.party;
+      });
+    });
+
+    document.querySelectorAll('.time-pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('.time-pill').forEach((p) => {
+          p.setAttribute('aria-checked', 'false');
+          p.classList.remove('bg-ember', 'border-ember', 'text-obsidian', 'font-bold');
+          p.classList.add('bg-obsidian', 'border-hairline', 'text-linen', 'font-semibold');
+        });
+        pill.setAttribute('aria-checked', 'true');
+        pill.classList.remove('bg-obsidian', 'border-hairline', 'text-linen', 'font-semibold');
+        pill.classList.add('bg-ember', 'border-ember', 'text-obsidian', 'font-bold');
+        selectedTime = pill.dataset.time;
+      });
+    });
+
+    document.getElementById('reservation-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const guestName = document.getElementById('res-name').value.trim() || 'Invitado';
+      const guestPhone = document.getElementById('res-phone').value.trim() || 'No indicado';
+      const resDate = document.getElementById('res-date').value || 'Hoy';
+      const resZone = document.getElementById('res-zone').value;
+
+      const summaryText = `Mesa para ${selectedParty} el ${resDate} a las ${selectedTime} (${resZone}) a nombre de ${guestName}.`;
+      document.getElementById('confirmation-summary').textContent = summaryText;
+
+      const waMessage = `Hola MakBURGUER 🍔, quisiera confirmar mi reserva de mesa:\n• Nombre: ${guestName}\n• Personas: ${selectedParty}\n• Fecha: ${resDate}\n• Hora: ${selectedTime}\n• Ubicación: ${resZone}\n• Teléfono: ${guestPhone}`;
+      document.getElementById('whatsapp-confirm-link').href = `https://wa.me/51970509985?text=${encodeURIComponent(waMessage)}`;
+
+      const confirmationBox = document.getElementById('reservation-confirmation');
+      confirmationBox.classList.remove('hidden');
+      confirmationBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      refreshIcons();
+    });
+
+    // 3. LIVE HOURS BADGE
+    function updateLiveHoursBadge() {
+      const badge = document.getElementById('live-open-badge');
+      if (!badge) return;
+      const now = new Date();
+      const mins = now.getHours() * 60 + now.getMinutes();
+      const openMins = 19 * 60;
+      const closeMins = 23 * 60 + 30;
+
+      if (mins >= openMins && mins <= closeMins) {
+        badge.textContent = 'Abierto ahora · Hasta 11:30 PM';
+      } else {
+        badge.textContent = 'Abre hoy 7:00 PM';
+      }
+    }
+
+    // 4. COPY ADDRESS HELPER
+    function copyAddress() {
+      const text = 'C. Las Flores 145, Huacho 15136 (V9WW+P3 Huacho)';
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        const label = document.getElementById('copy-address-label');
+        if (label) {
+          label.textContent = '¡Dirección copiada!';
+          setTimeout(() => { label.textContent = 'Copiar dirección'; }, 2400);
+        }
+      } catch (err) {
+        // Silent fallback
+      }
+      document.body.removeChild(temp);
+    }
+
+    // 5. LEGAL MODAL
+    function openLegalModal(title, body) {
+      document.getElementById('legal-modal-title').textContent = title;
+      document.getElementById('legal-modal-body').textContent = body;
+      document.getElementById('legal-modal').classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function closeLegalModal() {
+      document.getElementById('legal-modal').classList.add('hidden');
+    }
+
+    document.getElementById('legal-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'legal-modal') closeLegalModal();
+    });
+
+    // 6. MOBILE NAV DRAWER
+    const mobileToggle = document.getElementById('mobile-nav-toggle');
+    const mobileDrawer = document.getElementById('mobile-nav-drawer');
+    if (mobileToggle && mobileDrawer) {
+      mobileToggle.addEventListener('click', () => {
+        const isOpen = !mobileDrawer.classList.contains('hidden');
+        mobileDrawer.classList.toggle('hidden');
+        mobileToggle.setAttribute('aria-expanded', String(!isOpen));
+      });
+      document.querySelectorAll('.mobile-link').forEach((link) => {
+        link.addEventListener('click', () => {
+          mobileDrawer.classList.add('hidden');
+          mobileToggle.setAttribute('aria-expanded', 'false');
+        });
+      });
+    }
+
+    // 7. AMBIENT CURSOR SPOTLIGHT & EMBER CANVAS
+    window.addEventListener('mousemove', (e) => {
+      document.documentElement.style.setProperty('--mouse-x', `${e.clientX}px`);
+      document.documentElement.style.setProperty('--mouse-y', `${e.clientY}px`);
+    }, { passive: true });
+
+    function initEmberCanvas() {
+      const canvas = document.getElementById('ember-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let width = 0;
+      let height = 0;
+
+      function resize() {
+        width = canvas.width = canvas.offsetWidth;
+        height = canvas.height = canvas.offsetHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      const embers = Array.from({ length: 28 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 2.2 + 0.8,
+        vy: -(Math.random() * 0.55 + 0.2),
+        vx: (Math.random() - 0.5) * 0.35,
+        alpha: Math.random() * 0.65 + 0.2
+      }));
+
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+        embers.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y < -10) {
+            p.y = height + 10;
+            p.x = Math.random() * width;
+          }
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(224, 138, 60, ${p.alpha})`;
+          ctx.fill();
+        });
+        requestAnimationFrame(draw);
+      }
+
+      draw();
+    }
+
+    // 8. SCROLL REVEAL & TEXT REVEAL BOX OBSERVER
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+        }
+      });
+    }, { threshold: 0.12 });
+
+    const textRevealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          const el = entry.target;
+          const delay = el.dataset.revealDelay || '0';
+          el.style.setProperty('--trb-delay', `${delay}ms`);
+          el.classList.add('is-revealed');
+          textRevealObserver.unobserve(el);
+        }
+      });
+    }, { threshold: 0.15 });
+
+    // 8B. FLUID LIQUID CHEESE CASCADE ENGINE
+    function initLiquidCheeseCascade() {
+      const canvas = document.getElementById('hero-cheese-cascade-canvas');
+      const burgerAnchor = document.getElementById('hero-burger-anchor');
+      if (!canvas) return;
+
+      const ctx = canvas.getContext('2d');
+      let width = 0;
+      let height = 0;
+      let dpr = 1;
+
+      let targetScrollStretch = 0;
+      let currentScrollStretch = 0;
+      let scrollVelocity = 0;
+      let lastScrollY = window.scrollY;
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = canvas.offsetWidth;
+        height = canvas.offsetHeight;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      resize();
+      window.addEventListener('resize', resize);
+
+      window.addEventListener('scroll', () => {
+        const y = window.scrollY;
+        const dy = y - lastScrollY;
+        lastScrollY = y;
+        scrollVelocity = Math.max(-28, Math.min(36, scrollVelocity + dy * 0.35));
+        const progress = Math.max(0, Math.min(1, y / (window.innerHeight * 0.75)));
+        targetScrollStretch = progress * 46;
+      }, { passive: true });
+
+      const dripCount = 34;
+      const drips = Array.from({ length: dripCount }, (_, i) => {
+        const normX = i / (dripCount - 1);
+        return {
+          normX,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.9 + Math.random() * 0.95,
+          baseLen: 22 + Math.random() * 34,
+          thickness: 10 + Math.random() * 14,
+          hasDroplet: i % 3 === 0,
+          dropletOffset: Math.random() * Math.PI * 2
+        };
+      });
+
+      let startTime = performance.now();
+
+      function renderCheese(now) {
+        const t = (now - startTime) * 0.001;
+
+        scrollVelocity *= 0.9;
+        currentScrollStretch += (targetScrollStretch + Math.max(0, scrollVelocity * 0.85) - currentScrollStretch) * 0.09;
+
+        ctx.clearRect(0, 0, width, height);
+
+        let burgerCenterNorm = width >= 1024 ? 0.74 : 0.5;
+        if (burgerAnchor) {
+          const rect = burgerAnchor.getBoundingClientRect();
+          if (rect.width > 0 && width > 0) {
+            burgerCenterNorm = (rect.left + rect.width * 0.5) / width;
+          }
+        }
+
+        const getCurtainY = (x, layerShift, waveScale) => {
+          const nx = x / Math.max(1, width);
+          const distToBurger = Math.abs(nx - burgerCenterNorm);
+          const burgerPourBoost = Math.exp(-(distToBurger * distToBurger) / 0.042) * (54 + currentScrollStretch * 0.95);
+
+          const primaryWave =
+            Math.sin(nx * 14 + t * 1.15 + layerShift) * 11 * waveScale +
+            Math.cos(nx * 27 - t * 0.85 + layerShift * 1.4) * 6 * waveScale;
+
+          return 26 + burgerPourBoost + primaryWave + currentScrollStretch * 0.28;
+        };
+
+        ctx.save();
+        const backGrad = ctx.createLinearGradient(0, 0, 0, height);
+        backGrad.addColorStop(0, 'rgba(18, 15, 13, 0.98)');
+        backGrad.addColorStop(0.28, '#B85D19');
+        backGrad.addColorStop(0.75, '#E08A3C');
+        backGrad.addColorStop(1, '#C76E22');
+
+        ctx.fillStyle = backGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        for (let x = 0; x <= width; x += 12) {
+          ctx.lineTo(x, getCurtainY(x, 1.2, 1.15) + 12);
+        }
+        ctx.lineTo(width, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        const mainGrad = ctx.createLinearGradient(0, 8, 0, height);
+        mainGrad.addColorStop(0, '#D97B29');
+        mainGrad.addColorStop(0.35, '#F7A41D');
+        mainGrad.addColorStop(0.78, '#FFC44D');
+        mainGrad.addColorStop(1, '#E08A3C');
+
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+        ctx.shadowBlur = 16;
+        ctx.shadowOffsetY = 8;
+        ctx.fillStyle = mainGrad;
+
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+
+        const step = 8;
+        for (let x = 0; x <= width; x += step) {
+          const nx = x / Math.max(1, width);
+          const distToBurger = Math.abs(nx - burgerCenterNorm);
+          const pourConcentration = Math.exp(-(distToBurger * distToBurger) / 0.048);
+
+          let baseY = getCurtainY(x, 0, 1.0);
+
+          let extraDrip = 0;
+          for (let i = 0; i < drips.length; i++) {
+            const d = drips[i];
+            const dx = nx - d.normX;
+            const spread = 0.011 + (d.thickness / 2200);
+            if (Math.abs(dx) < spread * 3.2) {
+              const bell = Math.exp(-(dx * dx) / (2 * spread * spread));
+              const pulse = 0.65 + 0.35 * Math.sin(t * d.speed + d.phase);
+              const dripReach = (d.baseLen * (0.45 + pourConcentration * 1.35) + currentScrollStretch * (0.3 + pourConcentration * 0.85)) * pulse;
+              extraDrip += bell * dripReach;
+            }
+          }
+
+          ctx.lineTo(x, Math.min(height - 8, baseY + extraDrip));
+        }
+
+        ctx.lineTo(width, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 241, 184, 0.55)';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let x = 0; x <= width; x += 10) {
+          const y = getCurtainY(x, 0, 1.0) - 5;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        drips.forEach((d) => {
+          if (!d.hasDroplet) return;
+          const distToBurger = Math.abs(d.normX - burgerCenterNorm);
+          if (distToBurger > 0.26) return;
+
+          const x = d.normX * width;
+          const cycle = (t * 0.42 * d.speed + d.dropletOffset) % 1;
+          const startY = getCurtainY(x, 0, 1.0) + 18;
+          const dropY = startY + cycle * (56 + currentScrollStretch * 0.65);
+          const radius = (1 - cycle * 0.45) * 5.2;
+
+          if (dropY < height - 4 && radius > 1.2) {
+            ctx.save();
+            ctx.fillStyle = '#FFC64D';
+            ctx.beginPath();
+            ctx.moveTo(x, dropY - radius * 2.1);
+            ctx.bezierCurveTo(x + radius, dropY - radius * 0.5, x + radius, dropY + radius, x, dropY + radius);
+            ctx.bezierCurveTo(x - radius, dropY + radius, x - radius, dropY - radius * 0.5, x, dropY - radius * 2.1);
+            ctx.fill();
+            ctx.restore();
+          }
+        });
+
+        requestAnimationFrame(renderCheese);
+      }
+
+      requestAnimationFrame(renderCheese);
+    }
+
+    // 9. HYPER-REALISTIC THREE.JS PBR 3D BURGER STUDIO ENGINE
+    function init3DBurgerBuilder() {
+      const container = document.getElementById('burger-3d-canvas-wrap');
+      const fallback = document.getElementById('burger-3d-fallback');
+      const calloutLayer = document.getElementById('burger-callout-layer');
+      const layerPillsBar = document.getElementById('layer-pills-bar');
+      if (!container) return;
+
+      if (typeof THREE === 'undefined') {
+        if (fallback) fallback.classList.remove('hidden');
+        return;
+      }
+
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+      } catch (e) {
+        if (fallback) fallback.classList.remove('hidden');
+        return;
+      }
+
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.22;
+      container.appendChild(renderer.domElement);
+
+      const scene = new THREE.Scene();
+
+      const camera = new THREE.PerspectiveCamera(
+        33,
+        container.clientWidth / container.clientHeight,
+        0.1,
+        100
+      );
+      camera.position.set(0, 3.15, 7.15);
+      camera.lookAt(0, 0.35, 0);
+
+      const hemiLight = new THREE.HemisphereLight(0xfff4e2, 0x2b1911, 0.85);
+      scene.add(hemiLight);
+
+      const keyLight = new THREE.DirectionalLight(0xffb973, 1.9);
+      keyLight.position.set(4.4, 7.2, 5.0);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.width = 1024;
+      keyLight.shadow.mapSize.height = 1024;
+      keyLight.shadow.camera.near = 1;
+      keyLight.shadow.camera.far = 18;
+      const d = 3.5;
+      keyLight.shadow.camera.left = -d;
+      keyLight.shadow.camera.right = d;
+      keyLight.shadow.camera.top = d;
+      keyLight.shadow.camera.bottom = -d;
+      keyLight.shadow.bias = -0.0005;
+      scene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0xe08a3c, 1.4);
+      rimLight.position.set(-4.8, 3.8, -4.0);
+      scene.add(rimLight);
+
+      const fillLight = new THREE.DirectionalLight(0xe6eeff, 0.55);
+      fillLight.position.set(-3.2, 2.2, 4.5);
+      scene.add(fillLight);
+
+      const grillUnderglow = new THREE.PointLight(0xe08a3c, 0.9, 6.5);
+      grillUnderglow.position.set(0, -0.75, 1.3);
+      scene.add(grillUnderglow);
+
+      function createCanvasTexture(size, drawFn, repeatX = 1, repeatY = 1) {
+        const cvs = document.createElement('canvas');
+        cvs.width = size;
+        cvs.height = size;
+        const ctx = cvs.getContext('2d');
+        drawFn(ctx, size);
+        const tex = new THREE.CanvasTexture(cvs);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(repeatX, repeatY);
+        tex.anisotropy = 4;
+        return tex;
+      }
+
+      const briocheDiffuse = createCanvasTexture(512, (ctx, s) => {
+        const grad = ctx.createLinearGradient(0, 0, 0, s);
+        grad.addColorStop(0.0, '#9d4311');
+        grad.addColorStop(0.32, '#cb6921');
+        grad.addColorStop(0.68, '#df8534');
+        grad.addColorStop(0.86, '#ebb26b');
+        grad.addColorStop(1.0, '#7a3510');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, s, s);
+
+        for (let i = 0; i < 4200; i++) {
+          const x = Math.random() * s;
+          const y = Math.random() * s;
+          const r = Math.random() * 1.8 + 0.4;
+          ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255, 224, 175, 0.08)' : 'rgba(65, 22, 4, 0.09)';
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+
+      const briocheBump = createCanvasTexture(512, (ctx, s) => {
+        ctx.fillStyle = '#808080';
+        ctx.fillRect(0, 0, s, s);
+        for (let i = 0; i < 5500; i++) {
+          const x = Math.random() * s;
+          const y = Math.random() * s;
+          const r = Math.random() * 2.1 + 0.4;
+          const v = Math.floor(105 + Math.random() * 48);
+          ctx.fillStyle = `rgb(${v},${v},${v})`;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+
+      const pattyDiffuse = createCanvasTexture(512, (ctx, s) => {
+        ctx.fillStyle = '#3d1c0f';
+        ctx.fillRect(0, 0, s, s);
+
+        for (let i = 0; i < 7500; i++) {
+          const x = Math.random() * s;
+          const y = Math.random() * s;
+          const r = Math.random() * 3.4 + 0.7;
+          const palette = ['#250e06', '#4c2313', '#612e19', '#75381f', '#1c0a04'];
+          ctx.fillStyle = palette[Math.floor(Math.random() * palette.length)];
+          ctx.globalAlpha = 0.55;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.globalAlpha = 0.62;
+        ctx.strokeStyle = '#140602';
+        ctx.lineWidth = 14;
+        for (let offset = -s; offset < s * 2; offset += 68) {
+          ctx.beginPath();
+          ctx.moveTo(offset, 0);
+          ctx.lineTo(offset + s * 0.65, s);
+          ctx.stroke();
+        }
+
+        ctx.globalAlpha = 0.28;
+        for (let i = 0; i < 900; i++) {
+          ctx.fillStyle = '#d97e38';
+          ctx.beginPath();
+          ctx.arc(Math.random() * s, Math.random() * s, Math.random() * 1.4 + 0.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      });
+
+      const pattyBump = createCanvasTexture(512, (ctx, s) => {
+        ctx.fillStyle = '#787878';
+        ctx.fillRect(0, 0, s, s);
+        for (let i = 0; i < 8500; i++) {
+          const v = Math.floor(55 + Math.random() * 145);
+          ctx.fillStyle = `rgb(${v},${v},${v})`;
+          ctx.beginPath();
+          ctx.arc(Math.random() * s, Math.random() * s, Math.random() * 3.2 + 0.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+
+      const lettuceDiffuse = createCanvasTexture(512, (ctx, s) => {
+        const grad = ctx.createRadialGradient(s * 0.5, s * 0.5, 20, s * 0.5, s * 0.5, s * 0.55);
+        grad.addColorStop(0, '#a8e35f');
+        grad.addColorStop(0.55, '#62b22b');
+        grad.addColorStop(1, '#397b15');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, s, s);
+
+        ctx.strokeStyle = 'rgba(224, 250, 172, 0.38)';
+        ctx.lineWidth = 3;
+        for (let i = 0; i < 18; i++) {
+          ctx.beginPath();
+          ctx.moveTo(s * 0.5, s * 0.5);
+          const ang = (i / 18) * Math.PI * 2;
+          ctx.quadraticCurveTo(
+            s * 0.5 + Math.cos(ang + 0.25) * s * 0.25,
+            s * 0.5 + Math.sin(ang + 0.25) * s * 0.25,
+            s * 0.5 + Math.cos(ang) * s * 0.48,
+            s * 0.5 + Math.sin(ang) * s * 0.48
+          );
+          ctx.stroke();
+        }
+      });
+
+      const tomatoDiffuse = createCanvasTexture(512, (ctx, s) => {
+        const cx = s / 2;
+        const cy = s / 2;
+        ctx.fillStyle = '#c42215';
+        ctx.fillRect(0, 0, s, s);
+
+        ctx.fillStyle = '#e63926';
+        ctx.beginPath();
+        ctx.arc(cx, cy, s * 0.43, 0, Math.PI * 2);
+        ctx.fill();
+
+        for (let i = 0; i < 6; i++) {
+          const ang = (i / 6) * Math.PI * 2;
+          const px = cx + Math.cos(ang) * s * 0.22;
+          const py = cy + Math.sin(ang) * s * 0.22;
+          ctx.fillStyle = '#8b1209';
+          ctx.beginPath();
+          ctx.ellipse(px, py, s * 0.11, s * 0.065, ang, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#f5cb76';
+          for (let j = -1; j <= 1; j++) {
+            ctx.beginPath();
+            ctx.ellipse(
+              px + Math.cos(ang + 1.57) * j * 14,
+              py + Math.sin(ang + 1.57) * j * 14,
+              5, 2.5, ang, 0, Math.PI * 2
+            );
+            ctx.fill();
+          }
+        }
+
+        ctx.fillStyle = '#eb5844';
+        ctx.beginPath();
+        ctx.arc(cx, cy, s * 0.09, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      const baconDiffuse = createCanvasTexture(512, (ctx, s) => {
+        ctx.fillStyle = '#882317';
+        ctx.fillRect(0, 0, s, s);
+        const stripes = [
+          { y: 0.12, h: 0.14, c: '#f6c7ab' },
+          { y: 0.28, h: 0.18, c: '#5d140c' },
+          { y: 0.48, h: 0.13, c: '#f8d2ba' },
+          { y: 0.64, h: 0.20, c: '#96281a' },
+          { y: 0.85, h: 0.10, c: '#f0c4a8' }
+        ];
+        stripes.forEach((st) => {
+          ctx.fillStyle = st.c;
+          ctx.fillRect(0, st.y * s, s, st.h * s);
+        });
+      });
+
+      const slateDiffuse = createCanvasTexture(512, (ctx, s) => {
+        ctx.fillStyle = '#191513';
+        ctx.fillRect(0, 0, s, s);
+        for (let i = 0; i < 4000; i++) {
+          const v = Math.floor(20 + Math.random() * 18);
+          ctx.fillStyle = `rgb(${v},${v - 2},${v - 3})`;
+          ctx.fillRect(Math.random() * s, Math.random() * s, Math.random() * 12 + 2, 1.5);
+        }
+      }, 2, 2);
+
+      const briocheMat = new THREE.MeshPhysicalMaterial({
+        map: briocheDiffuse,
+        bumpMap: briocheBump,
+        bumpScale: 0.018,
+        roughness: 0.36,
+        metalness: 0.02,
+        clearcoat: 0.48,
+        clearcoatRoughness: 0.28,
+        emissive: new THREE.Color(0x000000)
+      });
+
+      const heelMat = briocheMat.clone();
+
+      const patty1Mat = new THREE.MeshStandardMaterial({
+        map: pattyDiffuse,
+        bumpMap: pattyBump,
+        bumpScale: 0.045,
+        roughness: 0.44,
+        metalness: 0.06,
+        emissive: new THREE.Color(0x000000)
+      });
+
+      const patty2Mat = patty1Mat.clone();
+
+      const cheddar1Mat = new THREE.MeshPhysicalMaterial({
+        color: 0xf7a41d,
+        roughness: 0.26,
+        metalness: 0.02,
+        clearcoat: 0.35,
+        clearcoatRoughness: 0.22,
+        emissive: new THREE.Color(0x000000)
+      });
+
+      const cheddar2Mat = cheddar1Mat.clone();
+      const extraCheddarMat = cheddar1Mat.clone();
+
+      const lettuceMat = new THREE.MeshPhysicalMaterial({
+        map: lettuceDiffuse,
+        roughness: 0.34,
+        metalness: 0.0,
+        clearcoat: 0.25,
+        side: THREE.DoubleSide,
+        emissive: new THREE.Color(0x000000)
+      });
+
+      const tomatoMat = new THREE.MeshPhysicalMaterial({
+        map: tomatoDiffuse,
+        roughness: 0.18,
+        clearcoat: 0.75,
+        clearcoatRoughness: 0.12,
+        emissive: new THREE.Color(0x000000)
+      });
+
+      const sauceMat = new THREE.MeshPhysicalMaterial({
+        color: 0xe69747,
+        roughness: 0.2,
+        clearcoat: 0.65,
+        clearcoatRoughness: 0.15,
+        emissive: new THREE.Color(0x000000)
+      });
+
+      const baconMat = new THREE.MeshStandardMaterial({
+        map: baconDiffuse,
+        bumpMap: briocheBump,
+        bumpScale: 0.025,
+        roughness: 0.35,
+        emissive: new THREE.Color(0x000000)
+      });
+
+      const plateGeo = new THREE.CylinderGeometry(2.38, 2.2, 0.14, 64);
+      const plateMat = new THREE.MeshStandardMaterial({
+        map: slateDiffuse,
+        roughness: 0.42,
+        metalness: 0.18
+      });
+      const plateMesh = new THREE.Mesh(plateGeo, plateMat);
+      plateMesh.position.y = -0.92;
+      plateMesh.receiveShadow = true;
+      scene.add(plateMesh);
+
+      const plateRimGeo = new THREE.TorusGeometry(2.37, 0.022, 16, 80);
+      const plateRimMat = new THREE.MeshStandardMaterial({
+        color: 0xe08a3c,
+        roughness: 0.35,
+        metalness: 0.65
+      });
+      const plateRim = new THREE.Mesh(plateRimGeo, plateRimMat);
+      plateRim.rotation.x = Math.PI / 2;
+      plateRim.position.y = -0.85;
+      scene.add(plateRim);
+
+      const burgerGroup = new THREE.Group();
+      scene.add(burgerGroup);
+
+      function createOrganicPatty(material) {
+        const geo = new THREE.CylinderGeometry(1.48, 1.52, 0.38, 64, 6, false);
+        const pos = geo.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const x = pos.getX(i);
+          const y = pos.getY(i);
+          const z = pos.getZ(i);
+          const angle = Math.atan2(z, x);
+          const radius = Math.sqrt(x * x + z * z);
+          if (radius > 0.3) {
+            const wave =
+              Math.sin(angle * 7.0 + y * 9.0) * 0.044 +
+              Math.cos(angle * 13.0 - y * 5.0) * 0.024 +
+              Math.sin(angle * 3.0) * 0.03;
+            const scale = (radius + wave) / radius;
+            pos.setX(i, x * scale);
+            pos.setZ(i, z * scale);
+          }
+          pos.setY(i, y + Math.sin(x * 4.5) * Math.cos(z * 4.5) * 0.016);
+        }
+        geo.computeVertexNormals();
+        const mesh = new THREE.Mesh(geo, material);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        return mesh;
+      }
+
+      function createDrapedCheddar(material) {
+        const geo = new THREE.BoxGeometry(2.38, 0.06, 2.38, 28, 1, 28);
+        const pos = geo.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const x = pos.getX(i);
+          const y = pos.getY(i);
+          const z = pos.getZ(i);
+          const distFromCenter = Math.sqrt(x * x + z * z);
+          if (distFromCenter > 1.2) {
+            const overhang = distFromCenter - 1.2;
+            const droop = Math.pow(overhang, 1.5) * 0.62;
+            pos.setY(i, y - droop);
+          }
+        }
+        geo.computeVertexNormals();
+        const mesh = new THREE.Mesh(geo, material);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        return mesh;
+      }
+
+      function createRuffledLettuce(material) {
+        const geo = new THREE.CylinderGeometry(1.74, 1.64, 0.045, 72, 4, false);
+        const pos = geo.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const x = pos.getX(i);
+          const y = pos.getY(i);
+          const z = pos.getZ(i);
+          const angle = Math.atan2(z, x);
+          const radius = Math.sqrt(x * x + z * z);
+          if (radius > 0.78) {
+            const ruffle = Math.sin(angle * 11.0) * 0.095 * ((radius - 0.78) / 0.96);
+            const radialFlare = Math.cos(angle * 8.0) * 0.08;
+            pos.setY(i, y + ruffle);
+            pos.setX(i, x + Math.cos(angle) * radialFlare);
+            pos.setZ(i, z + Math.sin(angle) * radialFlare);
+          }
+        }
+        geo.computeVertexNormals();
+        const mesh = new THREE.Mesh(geo, material);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        return mesh;
+      }
+
+      function createTomatoLayer(material) {
+        const group = new THREE.Group();
+        const sliceGeo = new THREE.CylinderGeometry(0.92, 0.92, 0.1, 44);
+        const s1 = new THREE.Mesh(sliceGeo, material);
+        s1.position.set(-0.62, 0, 0.36);
+        s1.rotation.z = 0.04;
+        s1.castShadow = true;
+        s1.receiveShadow = true;
+
+        const s2 = new THREE.Mesh(sliceGeo, material);
+        s2.position.set(0.62, 0.02, -0.32);
+        s2.rotation.z = -0.04;
+        s2.castShadow = true;
+        s2.receiveShadow = true;
+
+        group.add(s1, s2);
+        return group;
+      }
+
+      function createOnionsAndPickles() {
+        const group = new THREE.Group();
+        const onionMat = new THREE.MeshPhysicalMaterial({
+          color: 0x8f2f69,
+          roughness: 0.25,
+          clearcoat: 0.45
+        });
+        const ringGeo1 = new THREE.TorusGeometry(0.84, 0.048, 12, 36);
+        const r1 = new THREE.Mesh(ringGeo1, onionMat);
+        r1.rotation.x = Math.PI / 2;
+        r1.position.set(-0.48, 0.01, -0.34);
+
+        const ringGeo2 = new THREE.TorusGeometry(0.74, 0.044, 12, 36);
+        const r2 = new THREE.Mesh(ringGeo2, onionMat);
+        r2.rotation.x = Math.PI / 2;
+        r2.position.set(0.52, 0.025, 0.36);
+
+        const pickleMat = new THREE.MeshStandardMaterial({
+          color: 0x558425,
+          roughness: 0.35
+        });
+        const pickleGeo = new THREE.CylinderGeometry(0.44, 0.44, 0.065, 24);
+        const p1 = new THREE.Mesh(pickleGeo, pickleMat);
+        p1.position.set(0.78, 0.015, 0.32);
+        const p2 = new THREE.Mesh(pickleGeo, pickleMat);
+        p2.position.set(-0.78, 0.015, 0.36);
+
+        group.add(r1, r2, p1, p2);
+        return group;
+      }
+
+      function createBaconLayer(material) {
+        const group = new THREE.Group();
+        for (let b = 0; b < 2; b++) {
+          const stripGeo = new THREE.BoxGeometry(2.85, 0.055, 0.54, 24, 1, 4);
+          const pos = stripGeo.attributes.position;
+          for (let i = 0; i < pos.count; i++) {
+            const x = pos.getX(i);
+            const y = pos.getY(i);
+            pos.setY(i, y + Math.sin(x * 3.8 + b) * 0.05);
+          }
+          stripGeo.computeVertexNormals();
+          const strip = new THREE.Mesh(stripGeo, material);
+          strip.position.set(0, b * 0.025, b === 0 ? -0.32 : 0.32);
+          strip.rotation.y = b === 0 ? 0.36 : -0.36;
+          strip.castShadow = true;
+          group.add(strip);
+        }
+        return group;
+      }
+
+      function createBriocheCrown(material) {
+        const group = new THREE.Group();
+        const domeGeo = new THREE.SphereGeometry(1.42, 48, 32, 0, Math.PI * 2, 0, Math.PI * 0.52);
+        domeGeo.scale(1, 0.54, 1);
+        const dome = new THREE.Mesh(domeGeo, material);
+        dome.castShadow = true;
+        dome.receiveShadow = true;
+        group.add(dome);
+
+        const seedGeo = new THREE.SphereGeometry(0.036, 10, 8);
+        seedGeo.scale(1.55, 0.45, 0.85);
+        const seedMat = new THREE.MeshStandardMaterial({
+          color: 0xf7e3b5,
+          roughness: 0.45
+        });
+
+        for (let i = 0; i < 42; i++) {
+          const phi = 0.18 + Math.random() * 0.92;
+          const theta = Math.random() * Math.PI * 2;
+          const r = 1.425;
+          const sx = r * Math.sin(phi) * Math.cos(theta);
+          const sy = r * Math.cos(phi) * 0.54;
+          const sz = r * Math.sin(phi) * Math.sin(theta);
+
+          const seed = new THREE.Mesh(seedGeo, seedMat);
+          seed.position.set(sx, sy, sz);
+          seed.lookAt(sx * 2, sy * 2, sz * 2);
+          seed.rotateZ(Math.random() * Math.PI);
+          group.add(seed);
+        }
+
+        return group;
+      }
+
+      const heelGeo = new THREE.CylinderGeometry(1.40, 1.30, 0.28, 48);
+      const heelBun = new THREE.Mesh(heelGeo, heelMat);
+      heelBun.castShadow = true;
+      heelBun.receiveShadow = true;
+
+      const sauceGeo = new THREE.TorusGeometry(1.18, 0.085, 16, 48);
+      const sauceLayer = new THREE.Mesh(sauceGeo, sauceMat);
+      sauceLayer.rotation.x = Math.PI / 2;
+
+      const patty1 = createOrganicPatty(patty1Mat);
+      const cheddar1 = createDrapedCheddar(cheddar1Mat);
+      cheddar1.rotation.y = 0.35;
+
+      const patty2 = createOrganicPatty(patty2Mat);
+      patty2.rotation.y = 1.25;
+
+      const cheddar2 = createDrapedCheddar(cheddar2Mat);
+      cheddar2.rotation.y = 0.85;
+
+      const extraCheddar = createDrapedCheddar(extraCheddarMat);
+      extraCheddar.rotation.y = 0.15;
+
+      const baconLayer = createBaconLayer(baconMat);
+      const onionsPickles = createOnionsAndPickles();
+      const tomatoLayer = createTomatoLayer(tomatoMat);
+      const lettuceLayer = createRuffledLettuce(lettuceMat);
+      const crownBun = createBriocheCrown(briocheMat);
+
+      burgerGroup.add(
+        heelBun,
+        sauceLayer,
+        patty1,
+        cheddar1,
+        patty2,
+        cheddar2,
+        extraCheddar,
+        baconLayer,
+        onionsPickles,
+        tomatoLayer,
+        lettuceLayer,
+        crownBun
+      );
+
+      const state = {
+        doubleMeat: false,
+        extraCheese: false,
+        bacon: false,
+        exploded: false,
+        showLabels: true,
+        panMode: false,
+        highlightedKey: null,
+        rotY: -0.32,
+        rotX: 0.08,
+        panX: 0,
+        panY: 0,
+        targetPanX: 0,
+        targetPanY: 0,
+        zoomOffset: 0,
+        targetZoomOffset: 0,
+        hoverTiltX: 0,
+        hoverTiltY: 0,
+        isDragging: false,
+        lastX: 0,
+        lastY: 0,
+        autoRotate: true,
+        liftTimer: 0,
+        insertQueue: []
+      };
+
+      const layerTargets = {
+        heel: {
+          key: 'heel',
+          label: 'Base tibia y firme',
+          dotColor: '#E08A3C',
+          side: 'right',
+          anchorOffset: new THREE.Vector3(1.32, 0.0, 0.35),
+          mesh: heelBun,
+          mat: heelMat,
+          y: -0.68,
+          restY: -0.68,
+          x: 0,
+          restX: 0,
+          scale: 1,
+          targetScale: 1
+        },
+        sauce: {
+          key: 'sauce',
+          label: 'Toque ahumado y ácido',
+          dotColor: '#E69747',
+          side: 'left',
+          anchorOffset: new THREE.Vector3(-1.26, 0.02, 0.42),
+          mesh: sauceLayer,
+          mat: sauceMat,
+          y: -0.50,
+          restY: -0.50,
+          x: 0,
+          restX: 0,
+          scale: 1,
+          targetScale: 1
+        },
+        patty1: {
+          key: 'patty1',
+          label: 'Carne jugosa a la brasa (150g)',
+          dotColor: '#D97E38',
+          side: 'right',
+          anchorOffset: new THREE.Vector3(1.42, 0.04, 0.32),
+          mesh: patty1,
+          mat: patty1Mat,
+          y: -0.26,
+          restY: -0.26,
+          x: 0,
+          restX: 0,
+          scale: 1,
+          targetScale: 1
+        },
+        cheddar1: {
+          key: 'cheddar1',
+          label: 'Cheddar derretido',
+          dotColor: '#F7A41D',
+          side: 'left',
+          anchorOffset: new THREE.Vector3(-1.34, -0.02, 0.46),
+          mesh: cheddar1,
+          mat: cheddar1Mat,
+          y: -0.04,
+          restY: -0.04,
+          x: 0,
+          restX: 0,
+          scale: 1,
+          targetScale: 1
+        },
+        patty2: {
+          key: 'patty2',
+          label: 'Doble porción jugosa (+150g)',
+          dotColor: '#E08A3C',
+          side: 'right',
+          anchorOffset: new THREE.Vector3(1.44, 0.04, 0.36),
+          mesh: patty2,
+          mat: patty2Mat,
+          y: 0.32,
+          restY: 0.32,
+          x: 4.5,
+          restX: 0,
+          scale: 0.001,
+          targetScale: 0.001
+        },
+        cheddar2: {
+          key: 'cheddar2',
+          label: 'Doble cremosidad fundida',
+          dotColor: '#F7A41D',
+          side: 'left',
+          anchorOffset: new THREE.Vector3(-1.36, -0.02, 0.46),
+          mesh: cheddar2,
+          mat: cheddar2Mat,
+          y: 0.54,
+          restY: 0.54,
+          x: -4.5,
+          restX: 0,
+          scale: 0.001,
+          targetScale: 0.001
+        },
+        extraCheddar: {
+          key: 'extraCheddar',
+          label: 'Extra cheddar fundido',
+          dotColor: '#FBBF24',
+          side: 'left',
+          anchorOffset: new THREE.Vector3(-1.36, -0.02, 0.44),
+          mesh: extraCheddar,
+          mat: extraCheddarMat,
+          y: 0.65,
+          restY: 0.65,
+          x: -4.5,
+          restX: 0,
+          scale: 0.001,
+          targetScale: 0.001
+        },
+        bacon: {
+          key: 'bacon',
+          label: 'Crocancia ahumada de tocino',
+          dotColor: '#EF4444',
+          side: 'right',
+          anchorOffset: new THREE.Vector3(1.38, 0.02, 0.38),
+          mesh: baconLayer,
+          mat: baconMat,
+          y: 0.72,
+          restY: 0.72,
+          x: 4.5,
+          restX: 0,
+          scale: 0.001,
+          targetScale: 0.001
+        },
+        onions: {
+          key: 'onions',
+          label: 'Contraste fresco y crocante',
+          dotColor: '#C084FC',
+          side: 'left',
+          anchorOffset: new THREE.Vector3(-1.28, 0.02, 0.42),
+          mesh: onionsPickles,
+          mat: null,
+          y: 0.08,
+          restY: 0.08,
+          x: 0,
+          restX: 0,
+          scale: 1,
+          targetScale: 1
+        },
+        tomato: {
+          key: 'tomato',
+          label: 'Frescura natural de tomate',
+          dotColor: '#F87171',
+          side: 'right',
+          anchorOffset: new THREE.Vector3(1.32, 0.02, 0.35),
+          mesh: tomatoLayer,
+          mat: tomatoMat,
+          y: 0.22,
+          restY: 0.22,
+          x: 0,
+          restX: 0,
+          scale: 1,
+          targetScale: 1
+        },
+        lettuce: {
+          key: 'lettuce',
+          label: 'Lechuga fresca crocante',
+          dotColor: '#84CC16',
+          side: 'left',
+          anchorOffset: new THREE.Vector3(-1.46, 0.03, 0.32),
+          mesh: lettuceLayer,
+          mat: lettuceMat,
+          y: 0.36,
+          restY: 0.36,
+          x: 0,
+          restX: 0,
+          scale: 1,
+          targetScale: 1
+        },
+        crown: {
+          key: 'crown',
+          label: 'Pan brioche suave del día',
+          dotColor: '#E08A3C',
+          side: 'right',
+          anchorOffset: new THREE.Vector3(1.18, 0.36, 0.25),
+          mesh: crownBun,
+          mat: briocheMat,
+          y: 0.50,
+          restY: 0.50,
+          x: 0,
+          restX: 0,
+          scale: 1,
+          targetScale: 1
+        }
+      };
+
+      const calloutElements = {};
+
+      function buildCalloutAndPillUI() {
+        if (!calloutLayer || !layerPillsBar) return;
+        calloutLayer.innerHTML = '';
+        layerPillsBar.innerHTML = '';
+
+        const displayOrder = [
+          'crown',
+          'lettuce',
+          'tomato',
+          'bacon',
+          'extraCheddar',
+          'cheddar2',
+          'patty2',
+          'cheddar1',
+          'patty1',
+          'sauce',
+          'heel'
+        ];
+
+        displayOrder.forEach((key) => {
+          const item = layerTargets[key];
+          if (!item) return;
+
+          const badge = document.createElement('button');
+          badge.type = 'button';
+          badge.dataset.layerKey = key;
+          badge.className = 'callout-badge px-2 py-1 rounded-full bg-obsidian/90 backdrop-blur-md border border-hairline text-[11px] font-semibold text-alabaster inline-flex items-center gap-2 shadow-lg';
+          badge.innerHTML = `
+            <span class="w-2 h-2 rounded-full shrink-0" style="background-color:${item.dotColor};"></span>
+            <span class="whitespace-nowrap">${item.label}</span>
+          `;
+
+          badge.addEventListener('mouseenter', () => setHighlightedLayer(key));
+          badge.addEventListener('mouseleave', () => setHighlightedLayer(null));
+          badge.addEventListener('click', () => {
+            setHighlightedLayer(state.highlightedKey === key ? null : key);
+          });
+
+          calloutLayer.appendChild(badge);
+          calloutElements[key] = badge;
+
+          if (item.targetScale > 0.5) {
+            const pill = document.createElement('button');
+            pill.type = 'button';
+            pill.dataset.layerKey = key;
+            pill.className = 'interactive-pill px-3 py-1 rounded-full bg-obsidian border border-hairline text-xs font-medium text-linen hover:text-alabaster inline-flex items-center gap-2';
+            pill.innerHTML = `
+              <span class="w-2 h-2 rounded-full shrink-0" style="background-color:${item.dotColor};"></span>
+              <span>${item.label}</span>
+            `;
+
+            pill.addEventListener('mouseenter', () => setHighlightedLayer(key));
+            pill.addEventListener('mouseleave', () => setHighlightedLayer(null));
+            pill.addEventListener('click', () => {
+              setHighlightedLayer(state.highlightedKey === key ? null : key);
+            });
+
+            layerPillsBar.appendChild(pill);
+          }
+        });
+      }
+
+      function setHighlightedLayer(key) {
+        state.highlightedKey = key;
+
+        Object.values(layerTargets).forEach((item) => {
+          if (item.mat && item.mat.emissive) {
+            if (item.key === key) {
+              item.mat.emissive.setHex(0x4a2508);
+            } else {
+              item.mat.emissive.setHex(0x000000);
+            }
+          }
+        });
+
+        Object.entries(calloutElements).forEach(([k, el]) => {
+          el.classList.toggle('is-highlighted', k === key);
+        });
+
+        if (layerPillsBar) {
+          layerPillsBar.querySelectorAll('button').forEach((btn) => {
+            btn.classList.toggle('layer-pill-active', btn.dataset.layerKey === key);
+          });
+        }
+      }
+
+      function recalculateStackTargets(newAddedKeys = []) {
+        const gap = state.exploded ? 0.24 : 0.045;
+        let currentY = -0.68;
+
+        layerTargets.heel.restY = currentY;
+        currentY += 0.22 + gap;
+
+        layerTargets.sauce.restY = currentY;
+        currentY += 0.14 + gap * 0.7;
+
+        layerTargets.patty1.restY = currentY;
+        currentY += 0.22 + gap * 0.8;
+
+        layerTargets.cheddar1.restY = currentY;
+        currentY += 0.08 + gap * 0.6;
+
+        if (state.doubleMeat) {
+          currentY += 0.14;
+          layerTargets.patty2.restY = currentY;
+          layerTargets.patty2.targetScale = 1;
+          currentY += 0.22 + gap * 0.8;
+
+          layerTargets.cheddar2.restY = currentY;
+          layerTargets.cheddar2.targetScale = 1;
+          currentY += 0.08 + gap * 0.6;
+        } else {
+          layerTargets.patty2.targetScale = 0.001;
+          layerTargets.cheddar2.targetScale = 0.001;
+        }
+
+        if (state.extraCheese) {
+          layerTargets.extraCheddar.restY = currentY + 0.02;
+          layerTargets.extraCheddar.targetScale = 1;
+          currentY += 0.08 + gap * 0.6;
+        } else {
+          layerTargets.extraCheddar.targetScale = 0.001;
+        }
+
+        if (state.bacon) {
+          layerTargets.bacon.restY = currentY + 0.03;
+          layerTargets.bacon.targetScale = 1;
+          currentY += 0.11 + gap * 0.7;
+        } else {
+          layerTargets.bacon.targetScale = 0.001;
+        }
+
+        layerTargets.onions.restY = currentY + 0.03;
+        currentY += 0.11 + gap * 0.7;
+
+        layerTargets.tomato.restY = currentY + 0.04;
+        currentY += 0.12 + gap * 0.7;
+
+        layerTargets.lettuce.restY = currentY + 0.04;
+        currentY += 0.12 + gap * 0.7;
+
+        layerTargets.crown.restY = currentY + 0.02;
+
+        if (newAddedKeys.length > 0) {
+          state.liftTimer = 0.44;
+          newAddedKeys.forEach((k, idx) => {
+            const item = layerTargets[k];
+            if (!item) return;
+            const sideDir = idx % 2 === 0 ? 1 : -1;
+            item.x = sideDir * 3.6;
+            item.y = item.restY + 0.18;
+            item.scale = 0.85;
+            state.insertQueue.push({
+              key: k,
+              delay: 0.14 + idx * 0.09
+            });
+          });
+        }
+
+        buildCalloutAndPillUI();
+      }
+
+      recalculateStackTargets([]);
+
+      // Multi-touch & Pointer Camera Pan + 360° Orbit + Pinch Zoom (Mobile & Desktop)
+      const activePointers = new Map();
+      let lastPinchDist = 0;
+      let lastMultiMidX = 0;
+      let lastMultiMidY = 0;
+
+      function clampPanAndZoom() {
+        state.targetPanX = Math.max(-1.45, Math.min(1.45, state.targetPanX));
+        state.targetPanY = Math.max(-1.05, Math.min(1.15, state.targetPanY));
+        state.targetZoomOffset = Math.max(-2.1, Math.min(2.4, state.targetZoomOffset));
+      }
+
+      container.addEventListener('pointerdown', (e) => {
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        state.isDragging = true;
+        state.autoRotate = false;
+        state.lastX = e.clientX;
+        state.lastY = e.clientY;
+        container.setPointerCapture(e.pointerId);
+
+        if (activePointers.size === 2) {
+          const pts = Array.from(activePointers.values());
+          lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          lastMultiMidX = (pts[0].x + pts[1].x) * 0.5;
+          lastMultiMidY = (pts[0].y + pts[1].y) * 0.5;
+        }
+      });
+
+      container.addEventListener('pointermove', (e) => {
+        if (activePointers.has(e.pointerId)) {
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        }
+
+        // Two-finger mobile gesture: simultaneous Camera Pan (X/Y) + Pinch Zoom
+        if (activePointers.size === 2) {
+          const pts = Array.from(activePointers.values());
+          const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          const midX = (pts[0].x + pts[1].x) * 0.5;
+          const midY = (pts[0].y + pts[1].y) * 0.5;
+
+          const panDx = midX - lastMultiMidX;
+          const panDy = midY - lastMultiMidY;
+          state.targetPanX -= panDx * 0.0065;
+          state.targetPanY += panDy * 0.0065;
+
+          if (lastPinchDist > 0) {
+            const pinchDelta = lastPinchDist - dist;
+            state.targetZoomOffset += pinchDelta * 0.012;
+          }
+
+          clampPanAndZoom();
+          lastPinchDist = dist;
+          lastMultiMidX = midX;
+          lastMultiMidY = midY;
+          return;
+        }
+
+        const rect = container.getBoundingClientRect();
+        const normX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        const normY = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+
+        if (!state.isDragging) {
+          state.hoverTiltY = normX * 0.18;
+          state.hoverTiltX = normY * 0.08;
+          return;
+        }
+
+        const dx = e.clientX - state.lastX;
+        const dy = e.clientY - state.lastY;
+        state.lastX = e.clientX;
+        state.lastY = e.clientY;
+
+        // If Mobile "Mover cámara" Pan Mode is active (or Shift/Right-click), pan camera X/Y smoothly
+        if (state.panMode || e.shiftKey || e.buttons === 2) {
+          state.targetPanX -= dx * 0.0065;
+          state.targetPanY += dy * 0.0065;
+          clampPanAndZoom();
+        } else {
+          state.rotY += dx * 0.012;
+          state.rotX = Math.max(-0.22, Math.min(0.45, state.rotX + dy * 0.008));
+        }
+      });
+
+      container.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      container.addEventListener('wheel', (e) => {
+        if (!e.ctrlKey && !state.panMode) return;
+        e.preventDefault();
+        state.targetZoomOffset += e.deltaY * 0.004;
+        clampPanAndZoom();
+      }, { passive: false });
+
+      container.addEventListener('pointerleave', () => {
+        state.hoverTiltX = 0;
+        state.hoverTiltY = 0;
+      });
+
+      function releasePointer(e) {
+        activePointers.delete(e.pointerId);
+        if (activePointers.size < 2) {
+          lastPinchDist = 0;
+        }
+        if (activePointers.size === 0) {
+          state.isDragging = false;
+        } else if (activePointers.size === 1) {
+          const remaining = Array.from(activePointers.values())[0];
+          state.lastX = remaining.x;
+          state.lastY = remaining.y;
+        }
+        if (container.hasPointerCapture(e.pointerId)) {
+          container.releasePointerCapture(e.pointerId);
+        }
+      }
+
+      container.addEventListener('pointerup', releasePointer);
+      container.addEventListener('pointercancel', releasePointer);
+
+      const singleBtn = document.getElementById('meat-single-btn');
+      const doubleBtn = document.getElementById('meat-double-btn');
+      const cheeseBtn = document.getElementById('toggle-extra-cheese');
+      const baconBtn = document.getElementById('toggle-bacon');
+      const panModeBtn = document.getElementById('btn-mobile-pan-mode');
+      const labelsBtn = document.getElementById('btn-toggle-labels');
+      const explodeBtn = document.getElementById('btn-explode-view');
+      const resetBtn = document.getElementById('btn-reset-3d');
+      const sizzleRing = document.getElementById('sizzle-flash-ring');
+
+      function triggerSizzleFlash() {
+        if (!sizzleRing) return;
+        sizzleRing.classList.remove('sizzle-flash-active');
+        void sizzleRing.offsetWidth;
+        sizzleRing.classList.add('sizzle-flash-active');
+      }
+
+      function updateOrderUI() {
+        let total = 14.0;
+        const parts = [
+          'Pan brioche artesanal con ajonjolí',
+          'salsa aioli ahumada Mak',
+          'lechuga mantequilla',
+          'tomate',
+          'aros de cebolla morada y pepinillos'
+        ];
+
+        if (state.bacon) {
+          total += 3.0;
+          parts.push('tocino ahumado crujiente');
+        }
+
+        if (state.extraCheese) {
+          total += 2.0;
+          parts.push('queso cheddar extra fundido');
+        }
+
+        if (state.doubleMeat) {
+          total += 5.0;
+          parts.push('doble carne artesanal a la brasa (300 g) con doble cheddar fundido');
+        } else {
+          parts.push('1 medallón de carne a la brasa (150 g) con queso cheddar fundido');
+        }
+
+        const formattedPrice = `S/ ${total.toFixed(2)}`;
+        document.getElementById('custom-burger-price').textContent = formattedPrice;
+        document.getElementById('stage-mode-label').textContent = state.doubleMeat
+          ? 'Doble jugosidad y contundencia · 300 g de res'
+          : 'Porción clásica lista para ti · 150 g de res';
+        document.getElementById('stage-weight-badge').textContent = state.doubleMeat
+          ? 'Porción de carne: 300 g (Doble)'
+          : 'Porción de carne: 150 g';
+
+        document.getElementById('custom-burger-summary').textContent = `${parts.join(', ')}.`;
+
+        const extrasList = [
+          state.extraCheese ? 'Queso cheddar extra' : null,
+          state.bacon ? 'Tocino ahumado crujiente' : null
+        ].filter(Boolean).join(', ') || 'Clásica tradicional';
+
+        const waOrderText = `Hola MakBURGUER 🍔, quiero pedir mi Hamburguesa Tradicional personalizada en 3D:\n• Carne: ${state.doubleMeat ? 'DOBLE CARNE + CHEDDAR (300 g)' : 'Simple (150 g)'}\n• Extras: ${extrasList}\n• Total estimado: ${formattedPrice}`;
+        document.getElementById('custom-burger-whatsapp').href = `https://wa.me/51970509985?text=${encodeURIComponent(waOrderText)}`;
+      }
+
+      singleBtn.addEventListener('click', () => {
+        if (!state.doubleMeat) return;
+        state.doubleMeat = false;
+        singleBtn.setAttribute('aria-checked', 'true');
+        singleBtn.className = 'interactive-pill p-3 rounded-xl bg-ember border border-ember text-left text-obsidian transition-all';
+        doubleBtn.setAttribute('aria-checked', 'false');
+        doubleBtn.className = 'interactive-pill p-3 rounded-xl bg-obsidian border border-hairline text-left text-alabaster transition-all';
+        const doubleTitle = doubleBtn.querySelector('span');
+        if (doubleTitle) doubleTitle.classList.add('text-ember');
+
+        recalculateStackTargets([]);
+        updateOrderUI();
+      });
+
+      doubleBtn.addEventListener('click', () => {
+        const wasAlreadyDouble = state.doubleMeat;
+        state.doubleMeat = true;
+        doubleBtn.setAttribute('aria-checked', 'true');
+        doubleBtn.className = 'interactive-pill p-3 rounded-xl bg-ember border border-ember text-left text-obsidian transition-all';
+        const doubleTitle = doubleBtn.querySelector('span');
+        if (doubleTitle) doubleTitle.classList.remove('text-ember');
+        singleBtn.setAttribute('aria-checked', 'false');
+        singleBtn.className = 'interactive-pill p-3 rounded-xl bg-obsidian border border-hairline text-left text-alabaster transition-all';
+
+        if (!wasAlreadyDouble) {
+          triggerSizzleFlash();
+          recalculateStackTargets(['patty2', 'cheddar2']);
+        } else {
+          recalculateStackTargets([]);
+        }
+        updateOrderUI();
+      });
+
+      cheeseBtn.addEventListener('click', () => {
+        state.extraCheese = !state.extraCheese;
+        cheeseBtn.setAttribute('aria-pressed', String(state.extraCheese));
+        cheeseBtn.classList.toggle('border-ember', state.extraCheese);
+        const check = document.getElementById('check-extra-cheese');
+        const checkIcon = check ? check.querySelector('svg, i') : null;
+        if (state.extraCheese) {
+          check.classList.add('bg-ember', 'border-ember');
+          if (checkIcon) checkIcon.classList.remove('hidden');
+          triggerSizzleFlash();
+          recalculateStackTargets(['extraCheddar']);
+        } else {
+          check.classList.remove('bg-ember', 'border-ember');
+          if (checkIcon) checkIcon.classList.add('hidden');
+          recalculateStackTargets([]);
+        }
+        updateOrderUI();
+      });
+
+      baconBtn.addEventListener('click', () => {
+        state.bacon = !state.bacon;
+        baconBtn.setAttribute('aria-pressed', String(state.bacon));
+        baconBtn.classList.toggle('border-ember', state.bacon);
+        const check = document.getElementById('check-bacon');
+        const checkIcon = check ? check.querySelector('svg, i') : null;
+        if (state.bacon) {
+          check.classList.add('bg-ember', 'border-ember');
+          if (checkIcon) checkIcon.classList.remove('hidden');
+          triggerSizzleFlash();
+          recalculateStackTargets(['bacon']);
+        } else {
+          check.classList.remove('bg-ember', 'border-ember');
+          if (checkIcon) checkIcon.classList.add('hidden');
+          recalculateStackTargets([]);
+        }
+        updateOrderUI();
+      });
+
+      labelsBtn.addEventListener('click', () => {
+        state.showLabels = !state.showLabels;
+        labelsBtn.setAttribute('aria-pressed', String(state.showLabels));
+        labelsBtn.classList.toggle('border-ember', state.showLabels);
+        document.getElementById('labels-btn-text').textContent = state.showLabels
+          ? 'Etiquetas: ON'
+          : 'Etiquetas: OFF';
+        if (calloutLayer) {
+          calloutLayer.style.opacity = state.showLabels ? '1' : '0';
+        }
+      });
+
+      if (panModeBtn) {
+        panModeBtn.addEventListener('click', () => {
+          state.panMode = !state.panMode;
+          panModeBtn.setAttribute('aria-pressed', String(state.panMode));
+          panModeBtn.classList.toggle('border-ember', state.panMode);
+          panModeBtn.classList.toggle('bg-ember', state.panMode);
+          panModeBtn.classList.toggle('text-obsidian', state.panMode);
+          panModeBtn.classList.toggle('text-linen', !state.panMode);
+          const panIcon = panModeBtn.querySelector('svg, i');
+          if (panIcon) {
+            panIcon.classList.toggle('text-obsidian', state.panMode);
+            panIcon.classList.toggle('text-ember', !state.panMode);
+          }
+          document.getElementById('pan-btn-text').textContent = state.panMode
+            ? 'Paneo activo'
+            : 'Mover cámara';
+        });
+      }
+
+      explodeBtn.addEventListener('click', () => {
+        state.exploded = !state.exploded;
+        explodeBtn.setAttribute('aria-pressed', String(state.exploded));
+        explodeBtn.classList.toggle('border-ember', state.exploded);
+        document.getElementById('explode-btn-text').textContent = state.exploded
+          ? 'Unir capas'
+          : 'Separar capas';
+        recalculateStackTargets([]);
+      });
+
+      resetBtn.addEventListener('click', () => {
+        state.rotY = -0.32;
+        state.rotX = 0.08;
+        state.targetPanX = 0;
+        state.targetPanY = 0;
+        state.targetZoomOffset = 0;
+        state.autoRotate = true;
+        setHighlightedLayer(null);
+      });
+
+      window.addEventListener('resize', () => {
+        if (!container.clientWidth || !container.clientHeight) return;
+        camera.aspect = container.clientWidth / container.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(container.clientWidth, container.clientHeight);
+      });
+
+      updateOrderUI();
+
+      const tempVec = new THREE.Vector3();
+      function updateProjectedCallouts() {
+        if (!calloutLayer || !state.showLabels) return;
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        if (!w || !h) return;
+
+        const leftBadges = [];
+        const rightBadges = [];
+
+        Object.entries(calloutElements).forEach(([key, el]) => {
+          const item = layerTargets[key];
+          if (!item || item.scale < 0.35 || !item.mesh.visible) {
+            el.style.opacity = '0';
+            el.style.pointerEvents = 'none';
+            return;
+          }
+
+          el.style.opacity = '1';
+          el.style.pointerEvents = 'auto';
+
+          const sideX = item.side === 'left' ? -1.42 : 1.42;
+          tempVec.set(sideX, item.y + item.anchorOffset.y, 0.25);
+          burgerGroup.localToWorld(tempVec);
+          tempVec.project(camera);
+
+          const screenX = (tempVec.x * 0.5 + 0.5) * w;
+          const screenY = (-tempVec.y * 0.5 + 0.5) * h;
+
+          const entry = {
+            el,
+            x: item.side === 'left' ? Math.max(82, Math.min(w * 0.34, screenX - 24)) : Math.min(w - 86, Math.max(w * 0.66, screenX + 24)),
+            y: Math.max(76, Math.min(h - 68, screenY))
+          };
+
+          if (item.side === 'left') leftBadges.push(entry);
+          else rightBadges.push(entry);
+        });
+
+        const minGap = 30;
+        [leftBadges, rightBadges].forEach((list) => {
+          list.sort((a, b) => a.y - b.y);
+          for (let i = 1; i < list.length; i++) {
+            if (list[i].y - list[i - 1].y < minGap) {
+              list[i].y = list[i - 1].y + minGap;
+            }
+          }
+          list.forEach((b) => {
+            b.el.style.left = `${b.x.toFixed(1)}px`;
+            b.el.style.top = `${b.y.toFixed(1)}px`;
+          });
+        });
+      }
+
+      const clock = new THREE.Clock();
+      const upperLayerKeys = ['onions', 'tomato', 'lettuce', 'crown'];
+
+      function animate3D() {
+        requestAnimationFrame(animate3D);
+        const dt = Math.min(clock.getDelta(), 0.05);
+        const elapsed = clock.getElapsedTime();
+
+        if (state.autoRotate && !state.isDragging) {
+          state.rotY += dt * 0.22;
+        }
+
+        const targetRotY = state.rotY + state.hoverTiltY;
+        const targetRotX = state.rotX + state.hoverTiltX;
+        burgerGroup.rotation.y += (targetRotY - burgerGroup.rotation.y) * 0.12;
+        burgerGroup.rotation.x += (targetRotX - burgerGroup.rotation.x) * 0.12;
+        burgerGroup.position.y = Math.sin(elapsed * 1.8) * 0.028;
+
+        if (state.liftTimer > 0) {
+          state.liftTimer = Math.max(0, state.liftTimer - dt);
+        }
+
+        for (let i = state.insertQueue.length - 1; i >= 0; i--) {
+          state.insertQueue[i].delay -= dt;
+          if (state.insertQueue[i].delay <= 0) {
+            const k = state.insertQueue[i].key;
+            const item = layerTargets[k];
+            if (item) {
+              item.restX = 0;
+              item.targetScale = 1;
+            }
+            state.insertQueue.splice(i, 1);
+          }
+        }
+
+        Object.values(layerTargets).forEach((item) => {
+          const isUpperLayer = upperLayerKeys.includes(item.key);
+          const liftOffset = isUpperLayer && state.liftTimer > 0 ? 0.68 : 0;
+          const activeTargetY = item.restY + liftOffset;
+
+          const isQueued = state.insertQueue.some((q) => q.key === item.key);
+          if (!isQueued) {
+            item.x += (item.restX - item.x) * 0.16;
+            item.scale += (item.targetScale - item.scale) * 0.16;
+          }
+
+          item.y += (activeTargetY - item.y) * 0.16;
+          item.mesh.position.set(item.x, item.y, 0);
+          item.mesh.scale.set(item.scale, item.scale, item.scale);
+          item.mesh.visible = item.scale > 0.02;
+        });
+
+        state.panX += (state.targetPanX - state.panX) * 0.14;
+        state.panY += (state.targetPanY - state.panY) * 0.14;
+        state.zoomOffset += (state.targetZoomOffset - state.zoomOffset) * 0.14;
+
+        const baseCamZ = state.exploded ? 8.35 : state.doubleMeat ? 7.65 : 7.15;
+        const baseCamY = state.exploded ? 3.55 : state.doubleMeat ? 3.35 : 3.15;
+        const targetCamZ = Math.max(4.6, baseCamZ + state.zoomOffset);
+        const targetCamY = baseCamY + state.panY;
+
+        camera.position.z += (targetCamZ - camera.position.z) * 0.1;
+        camera.position.y += (targetCamY - camera.position.y) * 0.1;
+        camera.position.x += (state.panX - camera.position.x) * 0.14;
+        camera.lookAt(state.panX, (state.doubleMeat ? 0.42 : 0.30) + state.panY, 0);
+
+        renderer.render(scene, camera);
+        updateProjectedCallouts();
+      }
+
+      animate3D();
+    }
+
+    // 10. FULL-SCREEN 600MS PAGE TRANSITION CURTAIN ON NAVIGATION
+    function initPageTransitions() {
+      const curtain = document.getElementById('page-transition-curtain');
+      const destLabel = document.getElementById('transition-destination-label');
+      if (!curtain) return;
+
+      const sectionTitles = {
+        '#inicio': 'Inicio · Brasa Artesanal',
+        '#carta': 'La Carta · Sabores Recién Hechos',
+        '#personalizar-3d': 'Arma tu Tradicional en 3D',
+        '#el-arte': 'El Arte de la Brasa',
+        '#resenas': 'Opiniones Verificadas · Huacho',
+        '#reservar': 'Reserva tu Mesa',
+        '#ubicacion': 'C. Las Flores 145 · Huacho',
+        '#horarios': 'Horarios Nocturnos · 7:00 PM'
+      };
+
+      let isTransitioning = false;
+
+      function revealCurtain() {
+        curtain.classList.remove('is-covering');
+        curtain.classList.add('is-revealing');
+        setTimeout(() => {
+          curtain.style.transition = 'none';
+          curtain.classList.remove('is-revealing');
+          curtain.style.transform = 'translateY(100%)';
+          void curtain.offsetWidth;
+          curtain.style.transition = '';
+          curtain.style.transform = '';
+          isTransitioning = false;
+        }, 620);
+      }
+
+      requestAnimationFrame(() => {
+        setTimeout(revealCurtain, 120);
+      });
+
+      document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+        anchor.addEventListener('click', (e) => {
+          const hash = anchor.getAttribute('href');
+          if (!hash || hash === '#') return;
+          const targetEl = document.querySelector(hash);
+          if (!targetEl) return;
+
+          e.preventDefault();
+          if (isTransitioning) return;
+          isTransitioning = true;
+
+          if (destLabel) {
+            destLabel.textContent = sectionTitles[hash] || 'MakBURGUER · Huacho';
+          }
+
+          curtain.classList.remove('is-revealing');
+          curtain.classList.add('is-covering');
+
+          setTimeout(() => {
+            targetEl.scrollIntoView({ behavior: 'auto', block: 'start' });
+            history.pushState(null, '', hash);
+            setTimeout(revealCurtain, 60);
+          }, 600);
+        });
+      });
+    }
+
+    // 9B. INTERACTIVE TOUCH / FOCUS SUPPORT FOR VITRINA DE PRODUCTOS
+    function initVitrinaShowcase() {
+      const grid = document.getElementById('vitrina-showcase-grid');
+      if (!grid) return;
+      const cards = grid.querySelectorAll('.vitrina-card');
+
+      cards.forEach((card) => {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('a')) return;
+          const wasActive = card.classList.contains('is-active');
+          cards.forEach((c) => c.classList.remove('is-active'));
+          if (!wasActive) {
+            card.classList.add('is-active');
+            grid.classList.add('has-active');
+          } else {
+            grid.classList.remove('has-active');
+          }
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#vitrina-showcase-grid')) {
+          cards.forEach((c) => c.classList.remove('is-active'));
+          grid.classList.remove('has-active');
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initPageTransitions();
+      renderMenuTab('principales');
+      initVitrinaShowcase();
+      updateLiveHoursBadge();
+      initEmberCanvas();
+      initLiquidCheeseCascade();
+      init3DBurgerBuilder();
+      document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
+      document.querySelectorAll('.text-reveal-box').forEach((el) => textRevealObserver.observe(el));
+      refreshIcons();
+    });
+  </script>
+</body>
+</html>
